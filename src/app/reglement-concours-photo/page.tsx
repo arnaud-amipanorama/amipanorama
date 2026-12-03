@@ -8,15 +8,15 @@ const PRIVACY_PATH = "/politique-de-confidentialite";
 const INSTAGRAM_URL = "https://instagram.com/ami.panorama";
 
 export const metadata: Metadata = {
-  title: "Règlement du concours photo",
+  title: "Règlement du concours photo de Noël",
   description:
-    "Règlement du jeu-concours photo Instagram « La pépite de ta mobilité », organisé par AMI Panorama. Conditions de participation, lots et calendrier.",
+    "Règlement du jeu-concours photo « Concours de Noël AMI Panorama – La pépite de ta mobilité », organisé par AMI Panorama. Conditions de participation, lot et calendrier.",
   alternates: { canonical: RULES_PATH },
   robots: { index: true, follow: true },
   openGraph: {
-    title: "Règlement du concours photo « La pépite de ta mobilité »",
+    title: "Règlement du concours photo « Concours de Noël AMI Panorama – La pépite de ta mobilité »",
     description:
-      "Jeu-concours photo Instagram organisé par AMI Panorama. Conditions de participation, lots et calendrier.",
+      "Jeu-concours photo de Noël organisé par AMI Panorama. Conditions de participation, lot et calendrier.",
     url: RULES_PATH,
     type: "website",
     locale: "fr_FR",
@@ -54,7 +54,7 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          Le jeu-concours gratuit sans obligation d’achat intitulé « La pépite de ta mobilité » (ci-après le « Concours ») est organisé par :
+          Le jeu-concours gratuit sans obligation d’achat intitulé « Concours de Noël AMI Panorama – La pépite de ta mobilité » (ci-après le « Concours ») est organisé par :
         </P>
         <P>
           <strong>AMI PANORAMA</strong>, société par actions simplifiée (SAS), au capital social de 5 000 €, immatriculée au RCS de Strasbourg sous le n° 978 133 528, SIRET 978 133 528 00015, dont le siège social est situé au 2 rue Wimpheling, 67000 Strasbourg, France (ci-après « AMI Panorama » ou « l’Organisateur »).
@@ -77,10 +77,10 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          Le Concours a pour objet de récompenser les photographies les plus drôles, inattendues ou représentatives de l’esprit d’une mobilité organisée avec AMI Panorama.
+          Le Concours a pour objet de récompenser la photographie la plus drôle, jolie ou originale d’une mobilité à l’étranger, représentative de l’esprit de cette mobilité.
         </P>
         <P>
-          Les gagnants sont désignés par un jury, selon les critères définis à l’article 7. Il ne s’agit ni d’un tirage au sort, ni d’un jeu de hasard.
+          Le gagnant est désigné par un jury, selon les critères définis à l’article 7. Il ne s’agit ni d’un tirage au sort, ni d’un jeu de hasard.
         </P>
       </>
     ),
@@ -101,7 +101,7 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
             <strong>Clôture des participations :</strong> le 20 décembre 2026 à 23 h 59 ;
           </li>
           <li>
-            <strong>Annonce des résultats :</strong> le 7 janvier 2027, sur les stories du compte Instagram <Instagram />.
+            <strong>Annonce du résultat :</strong> le 7 janvier 2027, sur les stories du compte Instagram <Instagram />.
           </li>
         </Ul>
         <P>
@@ -116,11 +116,11 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          Le Concours est ouvert à toute personne physique remplissant cumulativement les conditions suivantes :
+          Le Concours est ouvert à tout étudiant ou alternant majeur remplissant cumulativement les conditions suivantes :
         </P>
         <Ol>
-          <li>être âgée de 18 ans révolus à la date de sa participation ;</li>
-          <li>avoir effectué une mobilité, un séjour ou un programme organisé par AMI Panorama ;</li>
+          <li>être âgé de 18 ans révolus à la date de sa participation ;</li>
+          <li>avoir effectué une mobilité à l’étranger ;</li>
           <li>disposer d’un compte Instagram personnel, public ou privé, en état de fonctionnement ;</li>
           <li>accepter sans réserve le présent règlement.</li>
         </Ol>
@@ -131,7 +131,10 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
           Ne peuvent pas participer : les salariés, dirigeants et prestataires habituels d’AMI Panorama directement impliqués dans l’organisation du Concours, ainsi que les membres de leur foyer fiscal.
         </P>
         <P>
-          AMI Panorama se réserve le droit de demander tout justificatif utile (pièce d’identité, attestation de participation à une mobilité AMI Panorama) avant la remise d’un lot.
+          Lorsque la mobilité a été effectuée avec AMI Panorama, le participant indique, dans son commentaire sous le post Instagram du Concours, son école ainsi que la date ou la période de sa mobilité, conformément à l’article 5.
+        </P>
+        <P>
+          AMI Panorama se réserve le droit de demander tout justificatif utile (pièce d’identité, justificatif de la mobilité à l’étranger et, le cas échéant, justificatif de la mobilité effectuée avec AMI Panorama) avant la remise du lot.
         </P>
       </>
     ),
@@ -142,17 +145,17 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          La participation est gratuite et sans obligation d’achat. Elle s’effectue exclusivement sur Instagram, selon les étapes suivantes :
+          La participation est gratuite et sans obligation d’achat. Elle s’effectue exclusivement sur Instagram. Les trois étapes suivantes sont cumulatives : seules ces trois étapes réunies valident la participation.
         </P>
         <Ol>
           <li>
-            publier, en story Instagram, une photographie de sa mobilité effectuée avec AMI Panorama, choisie pour son caractère drôle, inattendu ou mémorable ;
+            <strong>Étape 1.</strong> S’abonner au compte Instagram <Instagram />.
           </li>
           <li>
-            mentionner le compte <Instagram /> dans cette story ;
+            <strong>Étape 2.</strong> Publier un commentaire sous le post Instagram du jeu-concours, mentionnant sa mobilité à l’étranger. Si cette mobilité a été effectuée avec AMI Panorama, le commentaire indique son école et la date ou la période de départ. Le commentaire tague deux (2) amis alternants, ou deux personnes avec qui le participant aimerait partir en mobilité.
           </li>
           <li>
-            si le compte du participant est privé, accepter la demande de suivi d’AMI Panorama afin que la participation puisse être vue et comptabilisée.
+            <strong>Étape 3.</strong> Repartager le post du jeu-concours en story Instagram et publier, en story Instagram, la photo de son meilleur moment de mobilité (drôle, jolie ou originale), en mentionnant le compte <Instagram />. Si le compte du participant est privé, accepter la demande de suivi d’AMI Panorama afin que la story puisse être vue et validée.
           </li>
         </Ol>
         <P>
@@ -163,8 +166,10 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
         </P>
         <P>Ne sont pas admises, notamment :</P>
         <Ul>
-          <li>les photos sans lien avec une mobilité AMI Panorama ;</li>
-          <li>les publications ne mentionnant pas <Instagram /> ;</li>
+          <li>les participations qui n’accomplissent pas les trois étapes cumulatives ;</li>
+          <li>les photos sans lien avec une mobilité à l’étranger ;</li>
+          <li>les stories ne mentionnant pas <Instagram /> ;</li>
+          <li>les commentaires qui ne taguent pas deux amis, dans les conditions de l’étape 2 ;</li>
           <li>
             les contenus offensants, discriminatoires, à caractère sexuel, violents, portant atteinte à un tiers, ou contraires à la loi ou aux conditions d’utilisation d’Instagram ;
           </li>
@@ -176,35 +181,28 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
   },
   {
     id: "article-6",
-    title: "Article 6 — Nombre de lots et dotations",
+    title: "Article 6 — Lot et dotation",
     content: (
       <>
         <P>
-          Trois lots sont mis en jeu. Chaque gagnant ne peut recevoir qu’un seul lot. Les lots sont attribués par le jury, par ordre de classement.
+          Un seul lot est mis en jeu. Un seul gagnant est désigné par le jury. Le gagnant choisit l’une des deux options suivantes :
         </P>
-        <h3 className="rules-h3">1er lot</h3>
+        <h3 className="rules-h3">Option 1 — Grand Theft Auto VI</h3>
         <P>
           Le jeu vidéo <em>Grand Theft Auto VI</em> (GTA VI), édition Standard, sur la plateforme choisie par le gagnant : PlayStation 5 ou Xbox Series X|S, ou une plateforme équivalente si le jeu n’est pas encore disponible au moment de la remise.
         </P>
         <P>
-          Le lot n’inclut pas la console, les accessoires, un abonnement en ligne, une édition supérieure (édition Ultime ou équivalente), ni les éventuels contenus additionnels payants.
+          Le lot n’inclut pas la console, les accessoires, un abonnement en ligne, une édition supérieure (édition Ultime ou équivalente), ni les éventuels contenus additionnels payants. Aucune valeur en euros n’est indiquée pour cette option.
         </P>
-        <h3 className="rules-h3">2e lot</h3>
+        <h3 className="rules-h3">Option 2 — Carte cadeau Fnac</h3>
         <P>
-          Une place pour le festival We Love Green (billet 1 jour, édition 2027), ou un festival musical équivalent en France selon disponibilité.
-        </P>
-        <P>
-          Le transport, l’hébergement, les consommations et les éventuels frais annexes restent à la charge du gagnant.
-        </P>
-        <h3 className="rules-h3">3e lot</h3>
-        <P>
-          Une carte cadeau Fnac d’une valeur de <strong>25 € TTC</strong>, utilisable en magasin et sur fnac.com selon les conditions de l’émetteur.
+          Une carte cadeau Fnac d’une valeur de <strong>50 € TTC</strong>, utilisable en magasin et sur fnac.com selon les conditions de l’émetteur.
         </P>
         <P>
-          En cas d’indisponibilité, AMI Panorama remettra une carte cadeau culture équivalente d’une valeur de 25 € TTC.
+          En cas d’indisponibilité, AMI Panorama remettra une carte cadeau culture équivalente d’une valeur de 50 € TTC.
         </P>
         <P>
-          Seule la valeur du 3e lot est indiquée, en TTC, au jour de la rédaction du présent règlement. Les lots ne donnent lieu à aucune contrepartie en espèces, ni à aucun remboursement de la différence si le prix constaté au moment de l’achat du 3e lot est inférieur.
+          Le gagnant ne peut recevoir qu’une seule de ces deux options. Seule la valeur de la carte cadeau Fnac est indiquée, en TTC, au jour de la rédaction du présent règlement. Le lot ne donne lieu à aucune contrepartie en espèces, ni à aucun remboursement de la différence si le prix constaté au moment de l’achat de la carte cadeau est inférieur.
         </P>
       </>
     ),
@@ -214,12 +212,12 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     title: "Article 7 — Jury et critères de sélection",
     content: (
       <>
-        <P>Les gagnants sont désignés par un jury composé de membres de l’équipe AMI Panorama.</P>
+        <P>Le gagnant est désigné par un jury composé de membres de l’équipe AMI Panorama.</P>
         <P>
-          Le jury retient les trois photographies qu’il juge les plus réussies au regard des critères suivants, appréciés souverainement et sans qu’aucun d’eux ne soit à lui seul déterminant :
+          Le jury retient la photographie qu’il juge la plus réussie au regard des critères suivants, appréciés souverainement et sans qu’aucun d’eux ne soit à lui seul déterminant :
         </P>
         <Ul>
-          <li>l’humour et le caractère inattendu de la photo ;</li>
+          <li>l’humour, le caractère joli ou le caractère inattendu de la photo ;</li>
           <li>l’originalité ;</li>
           <li>l’esprit de la mobilité (convivialité, découverte, souvenirs de groupe, décalage du voyage).</li>
         </Ul>
@@ -234,26 +232,26 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
   },
   {
     id: "article-8",
-    title: "Article 8 — Annonce des résultats et remise des lots",
+    title: "Article 8 — Annonce du résultat et remise du lot",
     content: (
       <>
         <P>
-          Les résultats sont annoncés le 7 janvier 2027 en story sur le compte Instagram <Instagram />. Les gagnants sont également contactés en message privé Instagram, et le cas échéant par e-mail s’ils l’ont communiqué.
+          Le résultat est annoncé le 7 janvier 2027 en story sur le compte Instagram <Instagram />. Le gagnant est également contacté en message privé Instagram, et le cas échéant par e-mail s’il l’a communiqué.
         </P>
         <P>
-          Chaque gagnant dispose d’un délai de <strong>14 jours calendaires</strong> à compter de la première tentative de contact d’AMI Panorama pour confirmer son identité, accepter le lot et communiquer les informations nécessaires à la remise (nom, prénom, âge ou justificatif de majorité, adresse e-mail, adresse postale en France le cas échéant, plateforme choisie pour le 1er lot).
+          Le gagnant dispose d’un délai de <strong>14 jours calendaires</strong> à compter de la première tentative de contact d’AMI Panorama pour confirmer son identité, accepter le lot, indiquer l’option choisie et communiquer les informations nécessaires à la remise (nom, prénom, âge ou justificatif de majorité, adresse e-mail, adresse postale en France le cas échéant et, s’il choisit <em>Grand Theft Auto VI</em>, la plateforme retenue : PlayStation 5 ou Xbox Series X|S).
         </P>
         <P>
           À défaut de réponse complète dans ce délai, le gagnant est réputé avoir renoncé à son lot. AMI Panorama pourra alors l’attribuer à un autre participant ou en disposer librement.
         </P>
         <P>
-          Les lots sont remis, selon leur nature, par envoi d’un code numérique, d’une carte cadeau, par commande livrée à une adresse en France, ou par réservation de billet au nom du gagnant. AMI Panorama prend en charge les frais raisonnables d’envoi en France métropolitaine. Aucun envoi n’est garanti hors de France ; une solution alternative (code numérique ou carte cadeau) pourra alors être proposée.
+          Le lot est remis, selon l’option choisie, par envoi d’un code numérique, d’une carte cadeau, ou par commande livrée à une adresse en France. AMI Panorama prend en charge les frais raisonnables d’envoi en France métropolitaine. Aucun envoi n’est garanti hors de France ; une solution alternative (code numérique ou carte cadeau) pourra alors être proposée.
         </P>
         <P>
-          Les lots ne sont ni échangeables, ni remboursables, ni convertibles en espèces, même partiellement, sauf substitution prévue au présent règlement ou imposée par un cas de force majeure ou une indisponibilité.
+          Une fois l’option choisie, le lot n’est ni échangeable, ni remboursable, ni convertible en espèces, même partiellement, sauf substitution prévue au présent règlement ou imposée par un cas de force majeure ou une indisponibilité.
         </P>
         <P>
-          AMI Panorama demandera l’accord explicite de chaque gagnant avant tout repost, toute republication ou toute communication reprenant sa photographie ou permettant de l’identifier au-delà de l’annonce des résultats sur Instagram.
+          AMI Panorama demandera l’accord explicite du gagnant avant tout repost, toute republication ou toute communication reprenant sa photographie ou permettant de l’identifier au-delà de l’annonce du résultat sur Instagram.
         </P>
       </>
     ),
@@ -281,7 +279,7 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
           </li>
         </Ul>
         <P>
-          Le participant conserve l’intégralité de ses droits sur sa photographie. AMI Panorama ne reproduira, ne republiera et ne réutilisera la photographie (notamment en story, sur son compte Instagram, son site ou ses supports de communication) <strong>qu’après accord explicite du participant</strong>. Cet accord, s’il est donné, précise le support et la durée convenus. Il est distinct de la participation au Concours et peut être refusé sans incidence sur l’éligibilité ou l’attribution d’un lot, sous réserve des mentions strictement nécessaires à l’annonce des résultats (prénom ou identifiant Instagram du gagnant).
+          Le participant conserve l’intégralité de ses droits sur sa photographie. AMI Panorama ne reproduira, ne republiera et ne réutilisera la photographie (notamment en story, sur son compte Instagram, son site ou ses supports de communication) <strong>qu’après accord explicite du participant</strong>. Cet accord, s’il est donné, précise le support et la durée convenus. Il est distinct de la participation au Concours et peut être refusé sans incidence sur l’éligibilité ou l’attribution d’un lot, sous réserve des mentions strictement nécessaires à l’annonce du résultat (prénom ou identifiant Instagram du gagnant).
         </P>
         <P>
           Le participant garantit AMI Panorama contre tout recours d’un tiers lié au non-respect des garanties du présent article.
@@ -295,19 +293,19 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          AMI Panorama, responsable de traitement, traite les données personnelles des participants (identifiant Instagram, contenus de participation, et, pour les gagnants, nom, prénom, coordonnées, justificatifs utiles à la remise du lot) exclusivement pour :
+          AMI Panorama, responsable de traitement, traite les données personnelles des participants (identifiant Instagram, contenus de participation, et, pour le gagnant, nom, prénom, coordonnées, justificatifs utiles à la remise du lot) exclusivement pour :
         </P>
         <Ul>
           <li>vérifier l’éligibilité et gérer le Concours ;</li>
-          <li>désigner et prévenir les gagnants ;</li>
-          <li>remettre les lots ;</li>
+          <li>désigner et prévenir le gagnant ;</li>
+          <li>remettre le lot ;</li>
           <li>répondre à d’éventuelles réclamations et respecter ses obligations légales.</li>
         </Ul>
         <P>
           La base juridique est l’exécution de mesures précontractuelles et contractuelles liées à la participation au Concours, ainsi que le respect d’obligations légales le cas échéant. Les données ne sont ni vendues, ni utilisées à des fins de prospection commerciale sans accord distinct.
         </P>
         <P>
-          Les données des participants non gagnants sont conservées au plus tard jusqu’à 3 mois après l’annonce des résultats, puis supprimées ou anonymisées. Les données des gagnants sont conservées pendant la durée nécessaire à la remise du lot, puis pendant le délai de prescription applicable aux obligations comptables et de preuve (en pratique, jusqu’à 5 ans pour les pièces justificatives concernées, et les durées comptables légales le cas échéant).
+          Les données des participants non gagnants sont conservées au plus tard jusqu’à 3 mois après l’annonce du résultat, puis supprimées ou anonymisées. Les données du gagnant sont conservées pendant la durée nécessaire à la remise du lot, puis pendant le délai de prescription applicable aux obligations comptables et de preuve (en pratique, jusqu’à 5 ans pour les pièces justificatives concernées, et les durées comptables légales le cas échéant).
         </P>
         <P>
           Conformément au Règlement (UE) 2016/679 (RGPD) et à la loi « Informatique et Libertés », chaque participant dispose d’un droit d’accès, de rectification, d’effacement, de limitation, d’opposition et, le cas échéant, de portabilité, ainsi que du droit d’introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a>). Ces droits s’exercent en écrivant à <Mail />, sous réserve que l’effacement demandé avant la fin du Concours puisse entraîner l’annulation de la participation s’il rend sa gestion impossible.
@@ -357,13 +355,16 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
     content: (
       <>
         <P>
-          Le présent règlement peut être consulté pendant toute la durée du Concours, et jusqu’à la remise effective des lots, à l’adresse :
+          Le présent règlement peut être consulté pendant toute la durée du Concours, et jusqu’à la remise effective du lot, à l’adresse :
         </P>
         <P>
           <a href={RULES_URL}>{RULES_URL}</a>
         </P>
         <P>
           Il peut également être obtenu sur simple demande écrite adressée à <Mail />.
+        </P>
+        <P>
+          Les conditions de participation, ouvertes à tout étudiant ou alternant majeur ayant effectué une mobilité à l’étranger, et les trois étapes Instagram cumulatives qui valident la participation, figurent aux articles 4 et 5.
         </P>
       </>
     ),
@@ -384,10 +385,10 @@ export default function ReglementConcoursPhotoPage() {
               marginBottom: 16,
             }}
           >
-            Règlement du jeu-concours photo « La pépite de ta mobilité »
+            Règlement du jeu-concours photo « Concours de Noël AMI Panorama – La pépite de ta mobilité »
           </h1>
           <p style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.7, marginBottom: 12 }}>
-            Organisé par AMI Panorama. Règlement du 2 décembre 2026.
+            Organisé par AMI Panorama. Règlement du 3 décembre 2026.
           </p>
           <p style={{ fontSize: 14, color: "var(--text-muted)", lineHeight: 1.7 }}>
             Le présent règlement est disponible à l’adresse suivante :{" "}
