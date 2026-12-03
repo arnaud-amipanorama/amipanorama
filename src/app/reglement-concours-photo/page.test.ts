@@ -11,12 +11,14 @@ describe("règlement du concours photo", () => {
   it("retire les marqueurs de travail et publie les lots arbitrés", () => {
     expect(page).not.toMatch(/À ARBITRER|À CONFIRMER|Version proposée|Point à confirmer|à valider|Fujifilm|Instax|150 €/);
     expect(page).toContain("Grand Theft Auto VI");
-    expect(page).toContain("79,99 € TTC");
-    expect(page).toContain("100 € TTC");
-    expect(page).toContain("31 décembre 2027");
-    expect(page).toContain("30 jours");
+    expect(page).toContain("édition Standard");
+    expect(page).toContain("PlayStation 5 ou Xbox Series X|S");
+    expect(page).toContain("We Love Green");
+    expect(page).toContain("billet 1 jour, édition 2027");
+    expect(page).toContain("festival musical équivalent en France");
     expect(page).toContain("carte cadeau Fnac");
-    expect(page).toContain("50 € TTC");
+    expect(page).toContain("25 € TTC");
+    expect(page).not.toMatch(/79,99|valeur indicative|valeur maximale|valeur globale|dotation totale|100 € TTC|50 € TTC/);
     expect(page).toContain("18 ans révolus");
     expect(page).toContain("France métropolitaine");
     expect(page).toContain('const RULES_PATH = "/reglement-concours-photo"');
