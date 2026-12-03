@@ -121,6 +121,7 @@ export default function Footer() {
               { label: "Conditions générales", href: "/conditions-generales" },
               { label: "Confidentialité", href: "/politique-de-confidentialite" },
               { label: "Cookies", href: "/politique-cookies" },
+              { label: "Concours photo", href: "/reglement-concours-photo" },
             ].map(({ label, href }) => (
               <Link key={href} href={href} className="footer-link" style={{ fontSize: 12, color: "rgba(255,255,255,0.3)" }}>
                 {label}

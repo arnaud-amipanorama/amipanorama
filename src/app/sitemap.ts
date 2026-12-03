@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/politique-de-confidentialite", priority: 0.2, freq: "yearly" },
     { path: "/politique-cookies", priority: 0.2, freq: "yearly" },
     { path: "/conditions-generales", priority: 0.2, freq: "yearly" },
+    { path: "/reglement-concours-photo", priority: 0.3, freq: "yearly" },
   ];
 
   const pages: MetadataRoute.Sitemap = routes.map((r) => ({
