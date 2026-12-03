@@ -184,36 +184,27 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
         </P>
         <h3 className="rules-h3">1er lot</h3>
         <P>
-          Un exemplaire de <em>Grand Theft Auto VI</em> (GTA VI), édition Standard, en version numérique, d’une valeur indicative de <strong>79,99 € TTC</strong> (prix constaté sur le PlayStation Store et le Microsoft Store en France au 1er décembre 2026).
-        </P>
-        <P>
-          Le gagnant choisit la plateforme parmi celles officiellement disponibles au moment de la remise du lot, à ce jour PlayStation 5 ou Xbox Series X|S. Aucune version PC n’était officiellement commercialisée à la date du présent règlement.
-        </P>
-        <P>
-          Si, au moment de la remise, le jeu n’était plus disponible dans les conditions ci-dessus, si le gagnant ne dispose d’aucune plateforme compatible, ou en cas de difficulté d’approvisionnement, AMI Panorama remettra une carte cadeau d’une valeur équivalente à 79,99 € TTC, utilisable chez un revendeur de biens culturels ou de jeux vidéo (par exemple Fnac ou enseigne équivalente), ou un bon d’achat numérique de même valeur.
+          Le jeu vidéo <em>Grand Theft Auto VI</em> (GTA VI), édition Standard, sur la plateforme choisie par le gagnant : PlayStation 5 ou Xbox Series X|S, ou une plateforme équivalente si le jeu n’est pas encore disponible au moment de la remise.
         </P>
         <P>
           Le lot n’inclut pas la console, les accessoires, un abonnement en ligne, une édition supérieure (édition Ultime ou équivalente), ni les éventuels contenus additionnels payants.
         </P>
         <h3 className="rules-h3">2e lot</h3>
         <P>
-          Une place de festival ou de concert, d’une valeur maximale de <strong>100 € TTC</strong>, selon les disponibilités.
+          Une place pour le festival We Love Green (billet 1 jour, édition 2027), ou un festival musical équivalent en France selon disponibilité.
         </P>
         <P>
-          Le gagnant propose un événement de son choix, en France métropolitaine, accessible aux personnes majeures, compatible avec cette valeur maximale. AMI Panorama procède à l’achat dans la limite du plafond et sous réserve de disponibilité. Le transport, l’hébergement, les consommations et les éventuels frais annexes restent à la charge du gagnant. L’événement devra avoir lieu au plus tard le 31 décembre 2027.
-        </P>
-        <P>
-          Si aucun événement correspondant ne peut être identifié d’un commun accord dans un délai de 30 jours à compter de la confirmation du gagnant, AMI Panorama remettra une carte cadeau culture (billetterie, Fnac ou enseigne équivalente) d’un montant de 100 € TTC.
+          Le transport, l’hébergement, les consommations et les éventuels frais annexes restent à la charge du gagnant.
         </P>
         <h3 className="rules-h3">3e lot</h3>
         <P>
-          Une carte cadeau Fnac d’une valeur de <strong>50 € TTC</strong>, utilisable en magasin et sur fnac.com selon les conditions de l’émetteur.
+          Une carte cadeau Fnac d’une valeur de <strong>25 € TTC</strong>, utilisable en magasin et sur fnac.com selon les conditions de l’émetteur.
         </P>
         <P>
-          En cas d’indisponibilité, AMI Panorama remettra une carte cadeau culture équivalente d’une valeur de 50 € TTC.
+          En cas d’indisponibilité, AMI Panorama remettra une carte cadeau culture équivalente d’une valeur de 25 € TTC.
         </P>
         <P>
-          Les valeurs indiquées sont des valeurs indicatives TTC au jour de la rédaction du présent règlement. Elles ne donnent lieu à aucune contrepartie en espèces, ni à aucun remboursement de la différence si le prix constaté au moment de l’achat est inférieur.
+          Seule la valeur du 3e lot est indiquée, en TTC, au jour de la rédaction du présent règlement. Les lots ne donnent lieu à aucune contrepartie en espèces, ni à aucun remboursement de la différence si le prix constaté au moment de l’achat du 3e lot est inférieur.
         </P>
       </>
     ),
@@ -250,7 +241,7 @@ const articles: { id: string; title: string; content: ReactNode }[] = [
           Les résultats sont annoncés le 7 janvier 2027 en story sur le compte Instagram <Instagram />. Les gagnants sont également contactés en message privé Instagram, et le cas échéant par e-mail s’ils l’ont communiqué.
         </P>
         <P>
-          Chaque gagnant dispose d’un délai de <strong>14 jours calendaires</strong> à compter de la première tentative de contact d’AMI Panorama pour confirmer son identité, accepter le lot et communiquer les informations nécessaires à la remise (nom, prénom, âge ou justificatif de majorité, adresse e-mail, adresse postale en France le cas échéant, plateforme choisie pour le 1er lot, événement souhaité pour le 2e lot).
+          Chaque gagnant dispose d’un délai de <strong>14 jours calendaires</strong> à compter de la première tentative de contact d’AMI Panorama pour confirmer son identité, accepter le lot et communiquer les informations nécessaires à la remise (nom, prénom, âge ou justificatif de majorité, adresse e-mail, adresse postale en France le cas échéant, plateforme choisie pour le 1er lot).
         </P>
         <P>
           À défaut de réponse complète dans ce délai, le gagnant est réputé avoir renoncé à son lot. AMI Panorama pourra alors l’attribuer à un autre participant ou en disposer librement.
