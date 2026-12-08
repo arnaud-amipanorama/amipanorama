@@ -267,7 +267,8 @@ export function resolveUnknownOpcoAverage(
   if (average.source === "observed" && average.fundingPerParticipant !== null && average.referentPerParticipant !== null) {
     return { funding: average.fundingPerParticipant, referent: average.referentPerParticipant, source: "observed", validatedByAmi: average.validatedByAmi, basis: [] };
   }
-  const validated = OPCOS.filter((config) => config.status === "validated");
+  // Le CNFPT (secteur public) suit sa règle propre et n’entre pas dans la moyenne des OPCO privés.
+  const validated = OPCOS.filter((config) => config.status === "validated" && config.id !== "cnfpt");
   const sample = computeSimulation({ stay, rows: validated.map((config) => ({ config, count: 1 })), keptTotal: 0, selections });
   const count = Math.max(1, validated.length);
   return {
@@ -315,10 +316,14 @@ export function guidedToSimInput(answers: GuidedAnswers, average: UnknownOpcoAve
     otherMobilityCost: eligible.other,
   };
 
-  const destinationZone = resolveDestination(answers).fundingZone;
+  const destination = resolveDestination(answers);
+  const destinationZone = destination.fundingZone;
   const r = answers.refinements;
   // AKTO nomme « euro » la zone que le catalogue appelle « europe ».
   const aktoZone = destinationZone === "europe" ? "euro" : destinationZone;
+  // Uniformation ne retient le transport que dans l’Union européenne.
+  // Destination inconnue : non, lecture prudente (la zone Europe du catalogue inclut Londres).
+  const euTransport = destination.known && DESTINATION_TARIFFS[destination.label]?.eu ? "yes" : "no";
   const selections: Record<string, string> = {
     atlasContractMode: r.atlasContractMode,
     epContractMode: r.epContractMode,
@@ -326,6 +331,7 @@ export function guidedToSimInput(answers: GuidedAnswers, average: UnknownOpcoAve
     afdasTrainingLevel: r.afdasTrainingLevel,
     aktoFunding: `${aktoZone}_${r.aktoContractMode}`,
     destinationZone,
+    euTransport,
   };
 
   const knownRows = answers.opcoKnowledge === "none" || answers.opcoKnowledge === null ? [] : answers.opcoRows;
@@ -473,7 +479,7 @@ export function listRefinements(answers: GuidedAnswers): GuidedRefinementPrompt[
   return prompts;
 }
 
-function buildOpcoCards(result: SimResult, answers: GuidedAnswers, days: number, zone: "europe" | "international", average: ResolvedUnknownAverage | null): GuidedOpcoCard[] {
+function buildOpcoCards(result: SimResult, answers: GuidedAnswers, days: number, zone: "europe" | "international", inEuropeanUnion: boolean, average: ResolvedUnknownAverage | null): GuidedOpcoCard[] {
   const r = answers.refinements;
   return result.perOpco.map((line: OpcoLine) => {
     const isUnknown = line.id === UNKNOWN_OPCO_ID;
@@ -492,6 +498,7 @@ function buildOpcoCards(result: SimResult, answers: GuidedAnswers, days: number,
           afdasTrainingLevel: r.afdasTrainingLevel,
           atlasContractMode: r.atlasContractMode,
           epContractMode: r.epContractMode,
+          inEuropeanUnion,
           amount: line.apprentiTheoreticalAmount,
         });
     return {
@@ -683,7 +690,7 @@ export function buildGuidedOutcome(answers: GuidedAnswers, average: UnknownOpcoA
     companionBudget: result.keptTotal,
     companionBudgetPerCompanion: companions > 0 ? result.keptTotal / companions : 0,
     companionBudgetLimited: result.keptTotal < keptPerCompanion * companions,
-    opcoCards: buildOpcoCards(result, answers, days, destination.fundingZone, unknownAverage),
+    opcoCards: buildOpcoCards(result, answers, days, destination.fundingZone, destination.known && DESTINATION_TARIFFS[destination.label]?.eu === true, unknownAverage),
     assumptions: buildAssumptions(answers, base),
     refinements: listRefinements(answers),
     confidence: buildConfidence(result, { destinationKnown: destination.known, durationAssumed, unknownParticipants, participants: answers.participants, transportQuoted: transport.source === "quote" }),

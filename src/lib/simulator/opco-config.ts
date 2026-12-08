@@ -7,10 +7,23 @@
 import type { FundingRule, OpcoConfig } from "./types";
 
 const checkedAt = "01/09/2026";
+/** Relecture des pages officielles citées sous les règles modifiées ce jour-là. */
+const recheckedAt = "08/12/2026";
 const realMobilityCosts: FundingRule = {
   type: "composite",
   rules: [
     { type: "transportCoverage", mode: "real" },
+    { type: "accommodationAllowance", perNight: 6 },
+    { type: "mealAllowance", perMeal: 3, mealsPerDay: 2 },
+  ],
+};
+/**
+ * Repas 3 € × 2 et nuitée 6 €. Chiffres communs à plusieurs OPCO.
+ * 8 jours / 7 nuits = 48 € + 42 € = 90 €.
+ */
+const mealsAndNights: FundingRule = {
+  type: "composite",
+  rules: [
     { type: "accommodationAllowance", perNight: 6 },
     { type: "mealAllowance", perMeal: 3, mealsPerDay: 2 },
   ],
@@ -37,8 +50,8 @@ export const OPCOS: OpcoConfig[] = [
     id: "atlas", label: "ATLAS",
     referent: { type: "fixed", amount: 500 },
     status: "validated",
-    notes: "Contrats conclus dès le 01/04/2026. Minimum 15 jours calendaires ; convention de mobilité à transmettre avant le départ.",
-    source: { label: "Atlas, mobilité internationale", url: "https://www.opco-atlas.fr/mobilite-europeenne-internationale-alternants.html", checkedAt },
+    notes: "Contrats conclus dès le 01/04/2026. Minimum 15 jours calendaires ; convention de mobilité à transmettre avant le départ. En dessous de 15 jours, le forfait alternant de cette règle est 0 €. Le forfait référent de 500 € reste un budget d’école, hors calcul personnel.",
+    source: { label: "Atlas, mobilité internationale", url: "https://www.opco-atlas.fr/mobilite-europeenne-internationale-alternants.html", checkedAt: recheckedAt },
     apprenti: { type: "tieredByDays", dayBasis: "calendar", select: { param: "atlasContractMode", default: "miseADisposition", options: ["miseADisposition", "miseEnVeille"] }, bands: [
       { minDays: 0, maxDays: 14, amounts: { miseADisposition: 0, miseEnVeille: 0 } },
       { minDays: 15, maxDays: 30, amounts: { miseADisposition: 1000, miseEnVeille: 1500 } },
@@ -49,15 +62,17 @@ export const OPCOS: OpcoConfig[] = [
     id: "opcommerce", label: "OPCOMMERCE",
     referent: { type: "fixed", amount: 500 }, apprenti: { type: "fixed", amount: 0 }, status: "validated",
     notes: "Forfait CFA de 500 € en cas de mobilité internationale. Il finance l’organisation et l’accompagnement, pas un montant à reverser automatiquement à l’apprenti.",
-    source: { label: "L’Opcommerce, conditions générales de gestion 2026", url: "https://www.lopcommerce.com/media/bsbnjydz/conditons-generales-gestion.pdf", checkedAt },
+    // L’ancienne URL PDF (…/conditons-generales-gestion.pdf, faute de frappe) ne répond plus.
+    // Page officielle consultée le 08/12/2026. Le forfait de 500 € reste celui du CFA, pas un montant personnel.
+    source: { label: "L’Opcommerce, conditions générales de gestion et critères de prise en charge", url: "https://www.lopcommerce.com/conditions-generales-de-gestion-et-criteres-de-prise-en-charge/", checkedAt: recheckedAt },
   },
   {
     id: "ep", label: "OPCO EP (Entreprises de Proximité)",
     referent: { type: "fixed", amount: 500 },
     apprenti: { type: "weeklyAllowance", basis: "daysStarted", select: { param: "epContractMode", default: "miseADisposition", options: ["miseADisposition", "miseEnVeille"] }, perWeek: { miseADisposition: 500, miseEnVeille: 300 }, cap: { miseADisposition: 2000, miseEnVeille: 3000 } },
     status: "validated",
-    notes: "Forfait par semaine entamée, appliqué par le moteur selon le mode de convention : 500 €/semaine plafonné 2 000 € (mise à disposition) ; 300 €/semaine plafonné 3 000 € (mise en veille).",
-    source: { label: "OPCO EP, fiche mobilité, mars 2026", url: "https://www.opcoep.fr/ressources/centre-ressources/fiche/Fiche-mobilite-europeenne-internationale-opcoep.pdf", checkedAt },
+    notes: "Forfait par semaine entamée : 500 €/semaine plafonné 2 000 € si le salaire est maintenu (mise à disposition) ; 300 €/semaine plafonné 3 000 € si le contrat est suspendu (mise en veille). La page web d’OPCO EP ajoute entre parenthèses un seuil de 4 semaines selon le type de convention. La fiche PDF de mars 2026 ne pose pas ce seuil : le simulateur suit la fiche. Seuil des 4 semaines : à vérifier.",
+    source: { label: "OPCO EP, fiche mobilité, mars 2026", url: "https://www.opcoep.fr/ressources/centre-ressources/fiche/Fiche-mobilite-europeenne-internationale-opcoep.pdf", checkedAt: recheckedAt },
   },
   {
     id: "afdas", label: "AFDAS",
@@ -98,25 +113,47 @@ export const OPCOS: OpcoConfig[] = [
     id: "opco_mobilites", label: "OPCO MOBILITÉS",
     referent: { type: "fixed", amount: 500 },
     apprenti: { type: "realCostCapped", cap: { europe: 1500, international: 2000 }, select: { param: "destinationZone", default: "international", options: ["europe", "international"] } }, status: "validated",
-    notes: "Depuis le 1er janvier 2026 : forfait référent obligatoire de 500 € HT, puis remboursement facultatif des frais supportés par le CFA au réel, plafonné à 1 500 € HT en Europe et 2 000 € HT hors Europe. Un aller-retour au trajet le moins cher est retenu.",
-    source: { label: "OPCO Mobilités, modalités apprentissage 2026", url: "https://www.opcomobilites.fr/financer-un-contrat-dapprentissage-autres-conventions-collectives-ou-sans-convention-collective-drom/", checkedAt },
+    notes: "Règle des contrats conclus à compter du 1er janvier 2026 : forfait référent obligatoire de 500 € HT (budget d’école, hors calcul personnel), puis frais de transport, hébergement et restauration supportés par le CFA, plafonnés à 1 500 € HT en Europe et 2 000 € HT hors Europe. Cette règle ne s’applique pas à un contrat signé en 2025.",
+    source: { label: "OPCO Mobilités, modalités 2026 pour les contrats conclus à compter du 1er janvier 2026", url: "https://www.opcomobilites.fr/financer-un-contrat-dapprentissage-autres-conventions-collectives-ou-sans-convention-collective-drom/", checkedAt: recheckedAt },
   },
   {
     id: "cnfpt", label: "CNFPT",
     referent: { type: "fixed", amount: 0 }, apprenti: { type: "fixed", amount: 0 }, status: "to_confirm",
-    notes: "Hors périmètre OPCO : pas de règle de financement modélisée.",
+    // Règlement CNFPT de juin 2022, toujours publié : les frais annexes, dont la mobilité
+    // internationale, sont exclus du financement du coût de formation. Aucun barème
+    // mobilité chiffré n’est publié. On reste à 0 €, sans moyenne des OPCO privés.
+    // Aides régionales ou Erasmus+ : à vérifier, non chiffrées ici.
+    notes: "Secteur public. Le règlement financier du CNFPT exclut les frais de mobilité internationale du financement du coût de formation. Aucune aide personnelle n’est ajoutée. Aides régionales ou Erasmus+ : à vérifier.",
+    source: { label: "CNFPT, règlement des modalités financières de l’apprentissage, juin 2022", url: "https://www.cnfpt.fr/sites/default/files/reglement_fixant_modalites_financieres_cnfpt.pdf", checkedAt: recheckedAt },
   },
   {
     id: "uniformation", label: "UNIFORMATION",
-    referent: { type: "fixed", amount: 500 }, apprenti: realMobilityCosts, status: "validated",
-    notes: "Dépenses supportées par le CFA, chiffrées au démarrage et intégrées à la convention initiale.",
-    source: { label: "Uniformation, frais annexes 2026", url: "https://www.uniformation.fr/entreprise/financements/frais-annexes-et-couts-pedagogiques", checkedAt },
+    referent: { type: "fixed", amount: 500 },
+    // Page « frais annexes » mise à jour le 16/11/2026 : repas 3 € (2 max/jour), nuitée 6 €,
+    // et déplacement renvoyé au paragraphe qui exclut le transport hors Union européenne.
+    // `euTransport=yes` est posé seulement pour une destination dans l’UE (Londres = hors UE).
+    apprenti: {
+      type: "composite",
+      rules: [
+        { type: "transportCoverage", mode: "real", requiresSelection: { param: "euTransport", equals: "yes" } },
+        { type: "accommodationAllowance", perNight: 6 },
+        { type: "mealAllowance", perMeal: 3, mealsPerDay: 2 },
+      ],
+    },
+    status: "validated",
+    notes: "Repas et hébergement au forfait alternance. Le transport n’est retenu que dans l’Union européenne. Hors UE (Montréal, New York, Londres, etc.) : repas + nuitées seulement, environ 90 € pour 8 jours / 7 nuits.",
+    source: { label: "Uniformation, coûts pédagogiques et frais annexes, mis à jour le 16/11/2026", url: "https://www.uniformation.fr/entreprise/financements/frais-annexes", checkedAt: recheckedAt },
   },
   {
     id: "opco_sante", label: "OPCO SANTÉ",
-    referent: { type: "fixed", amount: 500 }, apprenti: realMobilityCosts, status: "to_confirm",
-    notes: "Référent, repas, nuitées et vaccins sont documentés. Le transport doit être confirmé selon la branche/contrat concerné.",
-    source: { label: "OPCO Santé, synthèse hors branche", url: "https://www.opco-sante.fr/app/uploads/2025/11/opco0226_synthese-des-prise-en-charge-hors-branche_pdf_site.pdf", checkedAt },
+    referent: { type: "fixed", amount: 500 },
+    // Synthèse hors branche de mai 2026 : repas 3 €, nuitée 6 €, et transport en commun au réel
+    // seulement si le CFA expose la dépense. Le billet du catalogue n’est pas une facture CFA :
+    // il n’est pas ajouté. Le remboursement réel du transport reste à vérifier, non chiffré ici.
+    apprenti: mealsAndNights,
+    status: "to_confirm",
+    notes: "Repas 3 € et nuitées 6 € (environ 90 € pour 8 jours / 7 nuits). Le transport au réel, lorsque le CFA le supporte, est mentionné par la synthèse de mai 2026 mais n’est pas chiffré dans ce calcul. À vérifier.",
+    source: { label: "OPCO Santé, synthèse hors branche, mai 2026", url: "https://www.opco-sante.fr/app/uploads/2026/05/opco0277_synthese-des-prise-en-charge-hors-branche_pdf_site.pdf", checkedAt: recheckedAt },
   },
 ];
 
@@ -139,8 +176,13 @@ export const LEGACY_OPCOS = {
       bands: [{ minDays: 0, maxDays: null, amounts: { miseADisposition: 1800, miseEnVeille: 2500 } }],
     },
     status: "validated",
-    notes: "Barème antérieur : aucun minimum de 15 jours appliqué dans cette simulation.",
-    source: { label: "Atlas, mobilité internationale", url: "https://www.opco-atlas.fr/mobilite-europeenne-internationale-alternants.html", checkedAt },
+    // La page mobilité (consultée le 08/12/2026) décrit la règle à compter du 01/04/2026
+    // et dit que les modalités évoluent à cette date, sans republier l’ancien forfait.
+    // 1 800 € / 2 500 € : page contrat de professionnalisation Atlas, toujours en ligne
+    // le 08/12/2026, et tableau comparatif du 18/10/2024. À vérifier si un barème
+    // apprentissage antérieur différent a existé. On conserve ces plafonds, déjà modélisés.
+    notes: "Barème antérieur au 1er avril 2026 : jusqu’à 1 800 € (salaire maintenu) ou 2 500 € (contrat suspendu), sans minimum de 15 jours. Plafonds à vérifier sur une republication apprentissage : la page mobilité actuelle ne les redonne pas.",
+    source: { label: "Atlas, contrat de professionnalisation (plafonds 1 800 € / 2 500 €) et page mobilité (changement au 01/04/2026)", url: "https://www.opco-atlas.fr/entreprise/contrat-professionnalisation.html", checkedAt: recheckedAt },
   },
   opcoMobilitesBefore2026: {
     id: "opco_mobilites_before_202601",
@@ -153,8 +195,12 @@ export const LEGACY_OPCOS = {
     },
     apprenti: { type: "fixed", amount: 0 },
     status: "validated",
-    notes: "Barème antérieur : forfait versé au CFA pour les frais de mobilité, sans ventilation apprenti séparée.",
-    source: { label: "OPCO Mobilités, procédure de facturation", url: "https://www.opcomobilites.fr/fileadmin/user_upload/documentation/cfa/Procedure_facturation_des_contrats_d_apprentissage_OPCO_Mobilites__mars_2021.pdf", checkedAt },
+    // La page officielle 2026 limite explicitement la règle « au réel » aux contrats conclus
+    // à compter du 1er janvier 2026. Elle ne republie pas le forfait antérieur.
+    // Le calcul personnel reste à 0 € (le forfait allait au CFA). Les 1 200 € / 1 500 €
+    // du forfait référent historique sont conservés tels quels et à vérifier.
+    notes: "Contrat signé avant le 1er janvier 2026 : la règle 2026 au réel ne s’applique pas. Aucun montant personnel n’est ajouté. Le forfait CFA historique (1 200 € Europe, 1 500 € international) est conservé côté référent et à vérifier : la page 2026 ne le republie pas.",
+    source: { label: "OPCO Mobilités, modalités 2026 réservées aux contrats conclus à compter du 1er janvier 2026", url: "https://www.opcomobilites.fr/financer-un-contrat-dapprentissage-autres-conventions-collectives-ou-sans-convention-collective-drom/", checkedAt: recheckedAt },
   },
 } satisfies Record<string, OpcoConfig>;
 
@@ -166,13 +212,13 @@ export const SIMULATION_OPCO_BY_ID: Record<string, OpcoConfig> = {
 export const COST_DEFAULTS = { programmeBase: 989, programmePerExtraNight: 60, referenceNights: 7, transportDefault: 250, keptPerAccompagnant: 1750 };
 export function programmeCostForNights(nights: number): number { return COST_DEFAULTS.programmeBase + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }
 
-export type DestinationTariff = { programme: number; billets: number; zone: "europe" | "international" };
+export type DestinationTariff = { programme: number; billets: number; zone: "europe" | "international"; /** True seulement dans l’Union européenne. Londres est en zone Europe du catalogue, mais hors UE. */ eu: boolean };
 export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
-  "Montréal": { programme: 1059, billets: 650, zone: "international" }, "Séville": { programme: 989, billets: 250, zone: "europe" },
-  "Londres": { programme: 1389, billets: 250, zone: "europe" }, "Rome": { programme: 989, billets: 250, zone: "europe" },
-  "New York": { programme: 1489, billets: 600, zone: "international" }, "Miami": { programme: 1389, billets: 600, zone: "international" },
-  "Séoul": { programme: 1489, billets: 700, zone: "international" }, "Malte": { programme: 1189, billets: 300, zone: "europe" },
-  "Maroc": { programme: 1089, billets: 400, zone: "international" }, "Berlin": { programme: 1389, billets: 200, zone: "europe" },
+  "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false }, "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
+  "Londres": { programme: 1389, billets: 250, zone: "europe", eu: false }, "Rome": { programme: 989, billets: 250, zone: "europe", eu: true },
+  "New York": { programme: 1489, billets: 600, zone: "international", eu: false }, "Miami": { programme: 1389, billets: 600, zone: "international", eu: false },
+  "Séoul": { programme: 1489, billets: 700, zone: "international", eu: false }, "Malte": { programme: 1189, billets: 300, zone: "europe", eu: true },
+  "Maroc": { programme: 1089, billets: 400, zone: "international", eu: false }, "Berlin": { programme: 1389, billets: 200, zone: "europe", eu: true },
 };
 export const DESTINATION_NAMES = Object.keys(DESTINATION_TARIFFS);
 export function programmeForDestination(name: string, nights: number): number { const base = DESTINATION_TARIFFS[name]?.programme ?? COST_DEFAULTS.programmeBase; return base + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }
@@ -189,6 +235,8 @@ export type FundingExplanationInput = {
   afdasTrainingLevel: "postBac" | "bacOrBelow";
   atlasContractMode: "miseADisposition" | "miseEnVeille";
   epContractMode: "miseADisposition" | "miseEnVeille";
+  /** Destination dans l’Union européenne. Distinct de la zone catalogue « europe » (Londres est hors UE). */
+  inEuropeanUnion?: boolean;
   amount: number;
 };
 
@@ -229,10 +277,12 @@ export function explainFunding(id: string, input: FundingExplanationInput): { ho
       return { how: `Pour ces contrats, le forfait de mobilité est intégré au financement CFA, et non affiché comme un financement apprenti distinct.`, condition: `Cette ligne concerne uniquement les contrats signés avant le 1er janvier 2026 : ${euro ? "1 200 € en Europe" : "1 500 € à l’international"} sont comptés dans le forfait référent.` };
     case "cnfpt":
       return { how: "Aucun financement n’est calculé : le CNFPT n’est pas un OPCO dans ce simulateur.", condition: "Le projet doit être étudié via les dispositifs propres à la fonction publique territoriale." };
-    case "uniformation":
-      return { how: `Uniformation peut prendre en charge les frais réellement supportés par le CFA ; l’estimation affichée est de ${amount} par alternant.`, condition: "Les dépenses doivent être chiffrées dès le départ et intégrées à la convention de formation. Le forfait référent est de 500 € par contrat." };
+    case "uniformation": {
+      const inEu = input.inEuropeanUnion === true;
+      return { how: `Uniformation : repas, hébergement${inEu ? " et transport dans l’Union européenne" : ""}. Estimation affichée : ${amount} par alternant.`, condition: inEu ? "Le transport est retenu pour une destination dans l’Union européenne. Les dépenses sont à chiffrer dans la convention initiale. Le forfait référent est de 500 € par contrat, hors calcul personnel." : "Hors Union européenne, le transport n’est pas ajouté (page frais annexes du 16/11/2026). Restent les repas et les nuitées. Le forfait référent est de 500 € par contrat, hors calcul personnel." };
+    }
     case "opco_sante":
-      return { how: `Une estimation de ${amount} par alternant est affichée selon les plafonds de repas et de nuitées connus.`, condition: "Le transport et le barème précis dépendent de la branche et du contrat : validation avec OPCO Santé indispensable avant de compter ce montant." };
+      return { how: `OPCO Santé : repas et nuitées. Estimation affichée : ${amount} par alternant.`, condition: "Le transport au réel, si le CFA le supporte, est cité par la synthèse de mai 2026. Il n’est pas chiffré ici. À vérifier." };
     default:
       return { how: `Estimation affichée : ${amount} par alternant.`, condition: "Les modalités de prise en charge doivent être confirmées avec l’OPCO." };
   }

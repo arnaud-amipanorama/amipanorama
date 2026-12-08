@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PublicSimulator from "./PublicSimulator";
 
 const description =
-  "Estimation indicative d’un séjour Global Weeks, en mobilité individuelle ou de groupe. Le séjour est éligible aux financements OPCO. D’après nos informations.";
+  "Estimation indicative d’un séjour Global Weeks, pour toi ou pour un groupe. D’après nos informations, une aide existe pour les alternants. AMI Panorama monte le dossier avec toi.";
 
 export const metadata: Metadata = {
   title: "Estimer mon séjour Global Weeks",

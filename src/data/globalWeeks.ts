@@ -66,13 +66,13 @@ export const globalWeeksAvailability = [
 
 /**
  * Exemple Montréal. `remainingEuros` est le résultat exact du simulateur
- * individuel (8 jours, OPCO non identifié), sans le budget référent mobilité.
- * Les textes du site citent l'arrondi éditorial, « environ 940 € ».
- * Le simulateur affiche 939 €.
+ * individuel (8 jours, OPCO privé non identifié), sans le budget référent mobilité.
+ * Depuis la relecture Uniformation (transport hors UE retiré de la moyenne),
+ * le simulateur affiche 1 004 €. Les textes du site citent l'arrondi éditorial.
  */
 export const globalWeeksFundingExample = {
-  remainingEuros: 939,
-  editorialRemainingEuros: 940,
+  remainingEuros: 1004,
+  editorialRemainingEuros: 1000,
   city: "Montréal",
   stay: "hébergement avec petits-déjeuners",
 } as const;
