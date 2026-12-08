@@ -57,6 +57,9 @@ export function evaluateRule(rule: FundingRule, ctx: RuleContext): RuleResult {
     }
 
     case "transportCoverage": {
+      if (rule.requiresSelection && ctx.selections[rule.requiresSelection.param] !== rule.requiresSelection.equals) {
+        return { amount: 0, trace: `Transport non retenu (${rule.requiresSelection.param} ≠ ${rule.requiresSelection.equals})` };
+      }
       const a = rule.mode === "real" ? ctx.transportCost : rule.amount ?? 0;
       return { amount: a, trace: rule.mode === "real" ? `Transport au réel : ${eur(a)}` : `Transport forfait : ${eur(a)}` };
     }

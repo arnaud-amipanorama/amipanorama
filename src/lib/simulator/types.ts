@@ -29,7 +29,16 @@ export type FundingRule =
   | { type: "dailyAllowance"; perDay: number; maxDays?: number }
   | { type: "mealAllowance"; perMeal: number; mealsPerDay: number }
   | { type: "accommodationAllowance"; perNight: number }
-  | { type: "transportCoverage"; mode: "real" | "fixed"; amount?: number }
+  | {
+      type: "transportCoverage";
+      mode: "real" | "fixed";
+      amount?: number;
+      /**
+       * Si présent, le transport n'est retenu que lorsque la sélection vaut
+       * exactement `equals`. Absent ou différent : 0, lecture prudente.
+       */
+      requiresSelection?: { param: string; equals: string };
+    }
   | {
       type: "tieredByDays";
       dayBasis: "calendar" | "nights";
