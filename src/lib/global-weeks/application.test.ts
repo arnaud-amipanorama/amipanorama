@@ -41,27 +41,23 @@ function montreal(flexibility: "only_these_dates" | "also_other_dates") {
 }
 
 describe("calendrier Global Weeks 2027", () => {
-  it("n’affiche que les deux semaines confirmées de Montréal, ouvertes par défaut", () => {
-    expect(globalWeekSlots2027).toEqual([
-      expect.objectContaining({
-        id: "montreal-2027-05-02",
-        destinationId: "montreal",
-        startsOn: "2027-05-02",
-        endsOn: "2027-05-09",
-        status: "ouvert",
-      }),
-      expect.objectContaining({
-        id: "montreal-2027-05-09",
-        destinationId: "montreal",
-        startsOn: "2027-05-09",
-        endsOn: "2027-05-16",
-        status: "ouvert",
-      }),
+  it("affiche les cinq créneaux ouverts dans l’ordre chronologique, New York sans date", () => {
+    expect(globalWeekSlots2027.map((slot) => [slot.id, slot.destinationId, slot.startsOn, slot.endsOn, slot.status])).toEqual([
+      ["seville-2027-03-07", "seville", "2027-03-07", "2027-03-13", "ouvert"],
+      ["montreal-2027-05-02", "montreal", "2027-05-02", "2027-05-09", "ouvert"],
+      ["montreal-2027-05-09", "montreal", "2027-05-09", "2027-05-16", "ouvert"],
+      ["londres-2027-06-06", "londres", "2027-06-06", "2027-06-12", "ouvert"],
+      ["seville-2027-10-03", "seville", "2027-10-03", "2027-10-09", "ouvert"],
     ]);
-    expect(slotsForDestination("seville")).toEqual([]);
-    expect(slotsForDestination("londres")).toEqual([]);
     expect(slotsForDestination("new-york")).toEqual([]);
-    expect(calendarDestinations()[0]?.id).toBe("montreal");
+    expect(calendarDestinations().map((card) => card.cardKey)).toEqual([
+      "seville-2027-03-07",
+      "montreal-2027-05-02",
+      "montreal-2027-05-09",
+      "londres-2027-06-06",
+      "seville-2027-10-03",
+      "new-york",
+    ]);
   });
 });
 
@@ -98,21 +94,41 @@ describe("candidature Global Weeks", () => {
     expect(row.slot_id).toBe("montreal-2027-05-02");
   });
 
-  it("enregistre un intérêt sans créneau pour une destination sans dates", () => {
+  it("présélectionne Séville en mars comme un créneau daté", () => {
     const parsed = parseGlobalWeekApplication({
       ...base,
       destinationId: "seville",
+      slotId: "seville-2027-03-07",
+      dateFlexibility: "only_these_dates",
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(applicationToCrmRow(parsed.application)).toMatchObject({
+      destination_id: "seville",
+      slot_id: "seville-2027-03-07",
+      starts_on: "2027-03-07",
+      ends_on: "2027-03-13",
+      date_flexibility: "only_these_dates",
+      slot_status: "ouvert",
+    });
+  });
+
+  it("enregistre un intérêt sans créneau pour New York, qui n’a pas de dates", () => {
+    const parsed = parseGlobalWeekApplication({
+      ...base,
+      destinationId: "new-york",
       dateFlexibility: "destination_interest",
     });
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     const row = applicationToCrmRow(parsed.application);
-    expect(row.destination_id).toBe("seville");
+    expect(row.destination_id).toBe("new-york");
     expect(row.slot_id).toBeNull();
     expect(row.starts_on).toBeNull();
     expect(row.ends_on).toBeNull();
     expect(row.date_flexibility).toBe("destination_interest");
     expect(applicationToLead(parsed.application).message).toContain("Dates bientôt annoncées");
+    expect(parseGlobalWeekApplication({ ...base, destinationId: "seville", dateFlexibility: "destination_interest" }).ok).toBe(false);
   });
 
   it("refuse un créneau inventé, une date sans flexibilité et un envoi sans consentement", () => {
