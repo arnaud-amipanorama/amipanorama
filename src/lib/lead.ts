@@ -15,6 +15,10 @@ export type Lead = {
   destination?: string;
   tailleGroupe?: string;
   message?: string;
+  /** Créneau Global Weeks, lisible. Absent des colonnes Notion. */
+  creneau?: string;
+  /** Flexibilité de dates, lisible. Absente des colonnes Notion. */
+  flexibiliteDates?: string;
   rgpd: boolean;
   source: string; // ex. "formulaire contact" | "chat site web"
   page?: string;
@@ -94,6 +98,8 @@ export function leadToEmailHtml(lead: Lead): string {
           ${row("Profil", lead.profil)}
           ${row("Objet", lead.objet)}
           ${row("Destination", lead.destination)}
+          ${row("Créneau", lead.creneau)}
+          ${row("Flexibilité", lead.flexibiliteDates)}
           ${row("Taille du groupe", lead.tailleGroupe)}
           ${row("Page", lead.page)}
         </table>
@@ -142,6 +148,8 @@ export function leadToConfirmationHtml(lead: Lead, bookingUrl: string): string {
           ${recap("Établissement", lead.etablissement)}
           ${recap("Objet", lead.objet)}
           ${recap("Destination", lead.destination)}
+          ${recap("Créneau", lead.creneau)}
+          ${recap("Flexibilité", lead.flexibiliteDates)}
           ${recap("Taille du groupe", lead.tailleGroupe)}
         </table>
       </div>
@@ -177,7 +185,9 @@ export function leadToNotionProperties(lead: Lead): Record<string, unknown> {
     Destination: select(lead.destination),
     "Taille du groupe": text(lead.tailleGroupe),
     Message: text(lead.message),
-    Source: select(lead.source),
+    // La base Notion n’a pas d’option « candidature global weeks ». Le détail
+    // (créneau, flexibilité) est dans Message, l’e-mail et le webhook.
+    Source: select(lead.source === "candidature global weeks" ? "formulaire contact" : lead.source),
     Statut: { select: { name: "Nouveau" } },
     "Consentement RGPD": { checkbox: lead.rgpd },
     "Reçu le": { date: { start: lead.date } },

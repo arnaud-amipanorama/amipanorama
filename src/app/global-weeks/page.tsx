@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { fundingExamplePhrase } from "@/data/globalWeeks";
+import { fundingExamplePhrase, globalWeeksFundingSentence } from "@/data/globalWeeks";
 import GlobalWeeksExperience from "./GlobalWeeksExperience";
 
-const description = `Global Weeks by AMI Panorama : une mobilité internationale pour les alternants, même sans voyage de promo. Ton voyage est éligible aux financements OPCO. Un reste à charge peut s’appliquer, par exemple ${fundingExamplePhrase()}.`;
+const description = `Global Weeks by AMI Panorama : une mobilité internationale pour les alternants, même sans voyage de promo. ${globalWeeksFundingSentence} Un reste à charge peut s’appliquer, par exemple ${fundingExamplePhrase()}.`;
 
 export const metadata: Metadata = {
   title: "Global Weeks, mobilité internationale pour alternants",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Global Weeks by AMI Panorama",
     description:
-      "Pars en mobilité même sans voyage de classe. Ton voyage est éligible aux financements OPCO. AMI Panorama monte le dossier avec toi.",
+      "Pars en mobilité même sans voyage de classe. Choisis tes dates 2027 et envoie ta candidature. AMI Panorama monte le dossier avec toi.",
     url: "/global-weeks",
     type: "website",
     locale: "fr_FR",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Global Weeks by AMI Panorama",
     description:
-      "Pars en mobilité même sans voyage de classe. Ton voyage est éligible aux financements OPCO.",
+      "Pars en mobilité même sans voyage de classe. Dates 2027 et candidature en ligne.",
   },
 };
 
