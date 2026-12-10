@@ -33,12 +33,12 @@ export default function Calendar2027({ onChoose }: { onChoose: (target: Candidat
           <div className="section-label">Calendrier 2027</div>
           <h2 id="calendrier-title">Choisis les dates <em>qui te conviennent.</em></h2>
           <p>
-            Deux semaines sont ouvertes à Montréal. Pour Séville, Londres et New York, les dates seront annoncées ici : tu peux déjà dire que tu es intéressé(e). {globalWeeksPlaceConfirmation}
+            Les créneaux ouverts sont affichés du plus proche au plus lointain. Pour New York, les dates seront annoncées ici : tu peux déjà dire que tu es intéressé(e). {globalWeeksPlaceConfirmation}
           </p>
         </div>
         <div className={styles.calendarGrid}>
           {destinations.map((destination) => (
-            <article className={styles.destinationCard} key={destination.id}>
+            <article className={styles.destinationCard} key={destination.cardKey}>
               <div className={styles.calendarPhoto}>
                 <Image src={destination.image} alt={`Séjour AMI Panorama à ${destination.city}`} fill sizes="(max-width: 700px) 100vw, 50vw" />
               </div>

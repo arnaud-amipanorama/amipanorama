@@ -291,7 +291,7 @@ export default function GlobalWeeksExperience() {
           <div>
             <div className={styles.eyebrow}>Global Weeks by AMI Panorama</div>
             <h2>Ton projet international peut <em>commencer aujourd’hui.</em></h2>
-            <p>Choisis un créneau Montréal, ou dis-nous la destination qui t’intéresse. AMI Panorama monte le dossier avec toi.</p>
+            <p>Choisis un créneau, ou dis-nous que New York t’intéresse. AMI Panorama monte le dossier avec toi.</p>
             <div className={styles.finalActions}>
               <button type="button" className="btn-primary" onClick={scrollToCalendar}>Voir les dates 2027 <ArrowIcon /></button>
               <button type="button" className="btn-ghost-light" onClick={() => setKitOpen(true)}>Parler de Global Weeks à mon référent <ArrowIcon /></button>

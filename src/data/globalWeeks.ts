@@ -68,12 +68,23 @@ export const globalWeeksEditions: GlobalWeekEdition[] = [
 ];
 
 /**
- * Créneaux 2027. Seules les dates confirmées figurent ici.
+ * Créneaux 2027, dans l’ordre chronologique. Seules les dates retenues
+ * pour le calendrier figurent ici.
+ * Séville : 7 au 13 mars 2027 et 3 au 9 octobre 2027.
  * Montréal : 2 au 9 mai 2027 et 9 au 16 mai 2027.
- * Séville, Londres et New York n’ont pas de dates : ne pas en ajouter.
+ * Londres : 6 au 12 juin 2027.
+ * New York n’a pas de dates : ne pas en ajouter.
  * Le statut par défaut est « ouvert ». Le modifier ici suffit.
  */
 export const globalWeekSlots2027: GlobalWeekSlot[] = [
+  {
+    id: "seville-2027-03-07",
+    destinationId: "seville",
+    startsOn: "2027-03-07",
+    endsOn: "2027-03-13",
+    label: "Du 7 au 13 mars 2027",
+    status: "ouvert",
+  },
   {
     id: "montreal-2027-05-02",
     destinationId: "montreal",
@@ -90,23 +101,57 @@ export const globalWeekSlots2027: GlobalWeekSlot[] = [
     label: "Du 9 au 16 mai 2027",
     status: "ouvert",
   },
+  {
+    id: "londres-2027-06-06",
+    destinationId: "londres",
+    startsOn: "2027-06-06",
+    endsOn: "2027-06-12",
+    label: "Du 6 au 12 juin 2027",
+    status: "ouvert",
+  },
+  {
+    id: "seville-2027-10-03",
+    destinationId: "seville",
+    startsOn: "2027-10-03",
+    endsOn: "2027-10-09",
+    label: "Du 3 au 9 octobre 2027",
+    status: "ouvert",
+  },
 ];
 
 export function slotsForDestination(id: GlobalWeekDestinationId): GlobalWeekSlot[] {
-  return globalWeekSlots2027.filter((slot) => slot.destinationId === id);
+  return globalWeekSlots2027
+    .filter((slot) => slot.destinationId === id)
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
 }
 
 export function slotById(id: string): GlobalWeekSlot | undefined {
   return globalWeekSlots2027.find((slot) => slot.id === id);
 }
 
-/** Destinations avec des dates d’abord, puis les autres dans l’ordre du catalogue. */
-export function calendarDestinations() {
-  const rows = globalWeeksEditions.map((edition) => ({
-    ...edition,
-    slots: slotsForDestination(edition.id),
-  }));
-  return [...rows].sort((a, b) => Number(b.slots.length > 0) - Number(a.slots.length > 0));
+export type CalendarCard = GlobalWeekEdition & {
+  /** Une carte par créneau, pour garder l’ordre chronologique même si une ville revient. */
+  cardKey: string;
+  slots: GlobalWeekSlot[];
+};
+
+/**
+ * Une carte par créneau, de la date la plus proche à la plus lointaine,
+ * puis les destinations encore sans dates.
+ */
+export function calendarDestinations(): CalendarCard[] {
+  const editions = new Map(globalWeeksEditions.map((edition) => [edition.id, edition]));
+  const dated = [...globalWeekSlots2027]
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn))
+    .map((slot) => {
+      const edition = editions.get(slot.destinationId);
+      if (!edition) throw new Error(`Destination inconnue : ${slot.destinationId}`);
+      return { ...edition, cardKey: slot.id, slots: [slot] };
+    });
+  const pending = globalWeeksEditions
+    .filter((edition) => !globalWeekSlots2027.some((slot) => slot.destinationId === edition.id))
+    .map((edition) => ({ ...edition, cardKey: edition.id, slots: [] as GlobalWeekSlot[] }));
+  return [...dated, ...pending];
 }
 
 export const globalWeeksOpcos = [
@@ -160,7 +205,7 @@ export const globalWeeksFunding = {
   steps: [
     {
       title: "Tu choisis tes dates",
-      text: "Un créneau Montréal, ou une destination dont les dates arrivent. Tu peux postuler même si tu ne connais pas encore ton OPCO.",
+      text: "Un créneau ouvert, ou New York en attendant les dates. Tu peux postuler même si tu ne connais pas encore ton OPCO.",
     },
     {
       title: "Tu envoies ta candidature",
@@ -290,7 +335,7 @@ export const globalWeeksFaq = [
   {
     question: "Est-ce que je peux choisir ma destination ?",
     answer:
-      "Oui. Tu postules sur un créneau Montréal, ou tu indiques ton intérêt pour Séville, Londres ou New York en attendant les dates.",
+      "Oui. Tu postules sur un créneau de Séville, de Montréal ou de Londres, ou tu indiques ton intérêt pour New York en attendant les dates.",
   },
   {
     question: "Puis-je venir avec un ami ?",
