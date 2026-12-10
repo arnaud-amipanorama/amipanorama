@@ -1,11 +1,30 @@
+export type GlobalWeekDestinationId = "seville" | "montreal" | "londres" | "new-york";
+
 export type GlobalWeekEdition = {
-  id: "seville" | "montreal" | "londres" | "new-york";
+  id: GlobalWeekDestinationId;
   city: string;
   country: string;
   flag: string;
   angle: string;
-  status: "Liste d’intérêt";
   image: string;
+};
+
+/** Statut de remplissage d’un créneau. Une seule liste, à modifier ici. */
+export type SlotStatus = "ouvert" | "bientot_complet" | "complet";
+
+export const SLOT_STATUS_LABEL: Record<SlotStatus, string> = {
+  ouvert: "Ouvert",
+  bientot_complet: "Bientôt complet",
+  complet: "Complet, liste d’attente",
+};
+
+export type GlobalWeekSlot = {
+  id: string;
+  destinationId: GlobalWeekDestinationId;
+  startsOn: string;
+  endsOn: string;
+  label: string;
+  status: SlotStatus;
 };
 
 /**
@@ -20,7 +39,6 @@ export const globalWeeksEditions: GlobalWeekEdition[] = [
     country: "Espagne",
     flag: "🇪🇸",
     angle: "Culture, services et immersion collective",
-    status: "Liste d’intérêt",
     image: "/Assets/groups/seville-garden.jpg",
   },
   {
@@ -29,7 +47,6 @@ export const globalWeeksEditions: GlobalWeekEdition[] = [
     country: "Canada",
     flag: "🇨🇦",
     angle: "Ouverture nord-américaine et rencontres professionnelles",
-    status: "Liste d’intérêt",
     image: "/Assets/groups/montreal-sunset.jpg",
   },
   {
@@ -38,7 +55,6 @@ export const globalWeeksEditions: GlobalWeekEdition[] = [
     country: "Royaume-Uni",
     flag: "🇬🇧",
     angle: "Business English et environnement international",
-    status: "Liste d’intérêt",
     image: "/Assets/groups/london-bridge.jpg",
   },
   {
@@ -47,22 +63,69 @@ export const globalWeeksEditions: GlobalWeekEdition[] = [
     country: "États-Unis",
     flag: "🇺🇸",
     angle: "Business, culture et énergie collective",
-    status: "Liste d’intérêt",
     image: "/Assets/groups/newyork-pano.jpg",
   },
 ];
 
 /**
- * Préférences de période, tant qu'aucune édition n'a de dates contractualisées.
- * Remplacer par de vraies semaines uniquement après validation
- * (destination, transport, capacité et conditions).
+ * Créneaux 2027. Seules les dates confirmées figurent ici.
+ * Montréal : 2 au 9 mai 2027 et 9 au 16 mai 2027.
+ * Séville, Londres et New York n’ont pas de dates : ne pas en ajouter.
+ * Le statut par défaut est « ouvert ». Le modifier ici suffit.
  */
-export const globalWeeksAvailability = [
-  { id: "spring", label: "Printemps", detail: "Mars à juin" },
-  { id: "summer", label: "Été", detail: "Juillet et août" },
-  { id: "autumn", label: "Automne", detail: "Septembre à novembre" },
-  { id: "flexible", label: "Je suis flexible", detail: "Selon les éditions ouvertes" },
+export const globalWeekSlots2027: GlobalWeekSlot[] = [
+  {
+    id: "montreal-2027-05-02",
+    destinationId: "montreal",
+    startsOn: "2027-05-02",
+    endsOn: "2027-05-09",
+    label: "Du 2 au 9 mai 2027",
+    status: "ouvert",
+  },
+  {
+    id: "montreal-2027-05-09",
+    destinationId: "montreal",
+    startsOn: "2027-05-09",
+    endsOn: "2027-05-16",
+    label: "Du 9 au 16 mai 2027",
+    status: "ouvert",
+  },
+];
+
+export function slotsForDestination(id: GlobalWeekDestinationId): GlobalWeekSlot[] {
+  return globalWeekSlots2027.filter((slot) => slot.destinationId === id);
+}
+
+export function slotById(id: string): GlobalWeekSlot | undefined {
+  return globalWeekSlots2027.find((slot) => slot.id === id);
+}
+
+/** Destinations avec des dates d’abord, puis les autres dans l’ordre du catalogue. */
+export function calendarDestinations() {
+  const rows = globalWeeksEditions.map((edition) => ({
+    ...edition,
+    slots: slotsForDestination(edition.id),
+  }));
+  return [...rows].sort((a, b) => Number(b.slots.length > 0) - Number(a.slots.length > 0));
+}
+
+export const globalWeeksOpcos = [
+  "AFDAS",
+  "AKTO",
+  "Atlas",
+  "Constructys",
+  "OCAPIAT",
+  "OPCO 2i",
+  "OPCO des Entreprises de Proximité",
+  "OPCO Mobilités",
+  "OPCO Santé",
+  "Je ne le trouve pas / je ne sais pas",
 ] as const;
+
+export const globalWeeksFundingSentence = "Le séjour est financé selon le forfait de ton OPCO.";
+
+export const globalWeeksPlaceConfirmation =
+  "Ta place est confirmée quand le groupe est maintenu et que ton dossier avance.";
 
 /**
  * Exemple Montréal. `remainingEuros` est le résultat exact du simulateur
@@ -93,15 +156,15 @@ export const globalWeeksConsentText =
  * Message financement de la landing.
  */
 export const globalWeeksFunding = {
-  badge: "Éligible aux financements OPCO",
+  badge: "Dates 2027",
   steps: [
     {
-      title: "Tu dis que tu veux partir",
-      text: "Le questionnaire ne réserve pas une place. Tu peux le remplir même si tu ne connais pas encore ton OPCO.",
+      title: "Tu choisis tes dates",
+      text: "Un créneau Montréal, ou une destination dont les dates arrivent. Tu peux postuler même si tu ne connais pas encore ton OPCO.",
     },
     {
-      title: "On identifie qui peut aider",
-      text: "L’OPCO est en général lié à ton employeur. Demande à tes RH, ton manager ou ton référent mobilité. Si tu ne le sais pas encore, on avance quand même avec toi.",
+      title: "Tu envoies ta candidature",
+      text: "Le formulaire enregistre le créneau et si d’autres dates peuvent aussi te convenir.",
     },
     {
       title: "Ton CFA et ton employeur avancent avec toi",
@@ -109,14 +172,14 @@ export const globalWeeksFunding = {
     },
     {
       title: "AMI Panorama monte le dossier avec toi",
-      text: `Ton séjour est éligible aux financements OPCO. Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}.`,
+      text: `Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}.`,
     },
   ],
   roles: [
     {
       title: "Qui peut financer",
       points: [
-        "Ton OPCO",
+        "Ton OPCO, selon son forfait",
         "Ton CFA et ton référent mobilité, associés au dossier",
         "Ton employeur, qui peut compléter le reste à charge",
       ],
@@ -124,9 +187,9 @@ export const globalWeeksFunding = {
     {
       title: "Ce que tu fais",
       points: [
-        "Répondre au questionnaire d’intérêt",
-        "Échanger avec ton CFA ou ton référent mobilité",
-        "En parler à ton employeur",
+        "Choisir un créneau ou signaler ton intérêt",
+        "Envoyer ta candidature",
+        "Échanger avec ton CFA, ton référent mobilité et ton employeur",
         "Compléter le dossier et les formalités de voyage",
       ],
     },
@@ -147,17 +210,17 @@ export const globalWeeksFaq = [
   {
     question: "Est-ce que c’est financé ?",
     answer:
-      `Ton séjour est éligible aux financements OPCO. Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}. AMI Panorama monte le dossier avec toi.`,
+      `${globalWeeksFundingSentence} Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}. AMI Panorama monte le dossier avec toi.`,
   },
   {
     question: "Qui peut financer mon séjour ?",
     answer:
-      `Ton OPCO, ton CFA et ton employeur. Le séjour est éligible aux financements OPCO. Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}. AMI Panorama monte le dossier avec toi.`,
+      "Ton OPCO, ton CFA et ton employeur. AMI Panorama monte le dossier avec toi.",
   },
   {
     question: "Qu’est-ce qu’AMI Panorama fait pour le financement ?",
     answer:
-      `AMI Panorama monte le dossier avec toi et prépare le kit pour ton référent mobilité. Ton séjour est éligible aux financements OPCO. Il peut rester un reste à charge, par exemple ${fundingExamplePhrase()}.`,
+      "AMI Panorama monte le dossier avec toi et prépare le kit pour ton référent mobilité.",
   },
   {
     question: "Global Weeks, c’est quoi exactement ?",
@@ -207,12 +270,12 @@ export const globalWeeksFaq = [
   {
     question: "Est-ce que le vol est inclus ?",
     answer:
-      "Cela dépend de l’édition. L’offre indique ce qui est inclus, ce qui est à part, et qui réserve le transport.",
+      "Le détail du transport est donné avec le dossier, quand le groupe est maintenu.",
   },
   {
     question: "Quand ma place est-elle confirmée ?",
     answer:
-      "Quand le groupe est maintenu et que ton dossier est prêt. AMI Panorama monte le financement avec toi.",
+      globalWeeksPlaceConfirmation,
   },
   {
     question: "Que se passe-t-il si mon dossier n’est pas validé ?",
@@ -227,7 +290,7 @@ export const globalWeeksFaq = [
   {
     question: "Est-ce que je peux choisir ma destination ?",
     answer:
-      "Oui, le questionnaire recueille tes préférences. Les destinations effectivement ouvertes dépendent des éditions proposées.",
+      "Oui. Tu postules sur un créneau Montréal, ou tu indiques ton intérêt pour Séville, Londres ou New York en attendant les dates.",
   },
   {
     question: "Puis-je venir avec un ami ?",
