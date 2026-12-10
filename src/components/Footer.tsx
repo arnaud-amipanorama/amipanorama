@@ -8,9 +8,6 @@ import { citizenshipHref } from "@/data/europeanCitizenship";
 export default function Footer() {
   const pathname = usePathname();
   const onEnglish = pathname.startsWith("/en/");
-  // « Canada · Timezone EST » ne situe pas AMI Panorama pour un alternant
-  // qui regarde plusieurs destinations. Le footer est partagé : on la garde ailleurs.
-  const showCanadaTimezone = pathname !== "/global-weeks";
   return (
     <footer style={{
       background: "var(--navy)",
@@ -101,9 +98,6 @@ export default function Footer() {
             </Link>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>info@amipanorama.com</p>
-              {showCanadaTimezone && (
-                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>Canada · Timezone EST</p>
-              )}
               <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>Réponse rapide et personnalisée</p>
               <Link href="/global-weeks/simulateur" className="footer-link" style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", marginTop: 8 }}>
                 Estimer un séjour Global Weeks
