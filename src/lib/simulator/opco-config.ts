@@ -236,12 +236,14 @@ export type DestinationTariff = { programme: number; billets: number; zone: "eur
  * - New York, tarif de groupe 750 € (médiane individuelle Tarmako 546 €, bagage long-courrier souvent inclus)
  * - Miami, tarif de groupe 750 € (habituel individuel Skyquest depuis Paris 414 €, 12/12/2026 : https://skyquest.fr/guides/bon-prix-billet-avion)
  * - Séoul, tarif de groupe 1 000 € (habituel individuel Skyquest depuis Paris 592 €)
+ * - Milan, tarif de groupe estimé 200 €, comparable à Rome.
  */
 export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
   "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false },
   "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
   "Londres": { programme: 1389, billets: 180, zone: "europe", eu: false },
   "Rome": { programme: 989, billets: 220, zone: "europe", eu: true },
+  "Milan": { programme: 1229, billets: 200, zone: "europe", eu: true },
   "New York": { programme: 1489, billets: 750, zone: "international", eu: false },
   "Miami": { programme: 1389, billets: 750, zone: "international", eu: false },
   "Séoul": { programme: 1489, billets: 1000, zone: "international", eu: false },
