@@ -232,18 +232,19 @@ export type DestinationTariff = { programme: number; billets: number; zone: "eur
  * - Rome, médiane Tarmako 178 € → 220 €. Berlin, médiane Tarmako 182 € → 200 €
  * - Malte, moyenne FlyDown ~145 € sans bagage → 220 €
  * - Marrakech, médiane Tarmako 177 € et Algofly « prix moyen » 180 € → 220 €
- * - New York, médiane Tarmako 546 € (bagage long-courrier souvent inclus) → 550 €
- * - Miami, habituel Skyquest depuis Paris 414 € (12/12/2026) : https://skyquest.fr/guides/bon-prix-billet-avion → 500 €
- * - Séoul, habituel Skyquest depuis Paris 592 € → 650 €
+ * New York, Miami et Séoul retiennent un tarif de groupe, au-dessus du billet individuel.
+ * - New York, tarif de groupe 750 € (médiane individuelle Tarmako 546 €, bagage long-courrier souvent inclus)
+ * - Miami, tarif de groupe 750 € (habituel individuel Skyquest depuis Paris 414 €, 12/12/2026 : https://skyquest.fr/guides/bon-prix-billet-avion)
+ * - Séoul, tarif de groupe 1 000 € (habituel individuel Skyquest depuis Paris 592 €)
  */
 export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
   "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false },
   "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
   "Londres": { programme: 1389, billets: 180, zone: "europe", eu: false },
   "Rome": { programme: 989, billets: 220, zone: "europe", eu: true },
-  "New York": { programme: 1489, billets: 550, zone: "international", eu: false },
-  "Miami": { programme: 1389, billets: 500, zone: "international", eu: false },
-  "Séoul": { programme: 1489, billets: 650, zone: "international", eu: false },
+  "New York": { programme: 1489, billets: 750, zone: "international", eu: false },
+  "Miami": { programme: 1389, billets: 750, zone: "international", eu: false },
+  "Séoul": { programme: 1489, billets: 1000, zone: "international", eu: false },
   "Malte": { programme: 1189, billets: 220, zone: "europe", eu: true },
   "Maroc": { programme: 1089, billets: 220, zone: "international", eu: false },
   "Berlin": { programme: 1389, billets: 200, zone: "europe", eu: true },

@@ -106,13 +106,13 @@ describe("simulateur public", () => {
     const cases = [
       ["Séville", 1239, 470, 769],
       ["Londres", 1569, 417, 1152],
-      ["New York", 2039, 665, 1374],
+      ["New York", 2239, 741, 1498],
       ["Rome", 1209, 455, 754],
-      ["Miami", 1889, 645, 1244],
+      ["Miami", 2139, 741, 1398],
       ["Malte", 1409, 455, 954],
       ["Maroc", 1309, 495, 814],
       ["Berlin", 1589, 445, 1144],
-      ["Séoul", 2139, 705, 1434],
+      ["Séoul", 2489, 816, 1673],
     ] as const;
     for (const [destination, stay, apprentice, remainder] of cases) {
       const estimate = estimatePublicMobility({ ...base, mode: "individuel", status: "alternant", destination, opcoId: null });
