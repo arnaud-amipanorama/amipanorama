@@ -259,8 +259,10 @@ describe("hypothèses affichées", () => {
     expect(outcome.provisionalNote).toContain("pas un prix");
     const provisional = outcome.assumptions.filter((a) => a.provisional).map((a) => a.id);
     expect(provisional).toEqual(["destination", "transport", "programme"]);
-    // Les hypothèses elles-mêmes ne changent pas : moyenne des destinations de la zone.
-    expect(outcome.transport).toEqual({ value: 250, source: "zoneMean" });
+    // Moyenne des billets de la zone Europe, lue dans le catalogue.
+    const europeTickets = Object.values(DESTINATION_TARIFFS).filter((tariff) => tariff.zone === "europe").map((tariff) => tariff.billets);
+    const europeMean = Math.round(europeTickets.reduce((sum, value) => sum + value, 0) / europeTickets.length);
+    expect(outcome.transport).toEqual({ value: europeMean, source: "zoneMean" });
     // Un devis de transport n'est pas provisoire, même sans destination.
     const quoted = buildGuidedOutcome(complete({ destinationKnown: "no", destination: null, zone: "europe", transportQuote: "yes", transportPerPerson: 300 }));
     expect(quoted.assumptions.filter((a) => a.provisional).map((a) => a.id)).toEqual(["destination", "programme"]);

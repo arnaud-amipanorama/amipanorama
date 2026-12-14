@@ -105,14 +105,14 @@ describe("simulateur public", () => {
   it("calcule le reste à charge des autres destinations sans le forfait référent", () => {
     const cases = [
       ["Séville", 1239, 470, 769],
-      ["Londres", 1639, 445, 1194],
-      ["New York", 2089, 685, 1404],
-      ["Rome", 1239, 470, 769],
-      ["Miami", 1989, 685, 1304],
-      ["Malte", 1489, 495, 994],
-      ["Maroc", 1489, 603, 886],
+      ["Londres", 1569, 417, 1152],
+      ["New York", 2039, 665, 1374],
+      ["Rome", 1209, 455, 754],
+      ["Miami", 1889, 645, 1244],
+      ["Malte", 1409, 455, 954],
+      ["Maroc", 1309, 495, 814],
       ["Berlin", 1589, 445, 1144],
-      ["Séoul", 2189, 725, 1464],
+      ["Séoul", 2139, 705, 1434],
     ] as const;
     for (const [destination, stay, apprentice, remainder] of cases) {
       const estimate = estimatePublicMobility({ ...base, mode: "individuel", status: "alternant", destination, opcoId: null });
@@ -254,7 +254,7 @@ describe("corrections de barème", () => {
       mode: "individuel", status: "alternant", destination: "Rome", days: 10, opcoId: "akto", participants: 1, contractStatus: "salaire_maintenu",
     });
     expect(rome.days).toBe(10);
-    expect(rome.stayEuros).toBe(1109 + 250);
+    expect(rome.stayEuros).toBe(1109 + 220);
     expect(rome.apprenticeEuros).toBe(1000);
   });
 

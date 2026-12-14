@@ -61,6 +61,7 @@
 .honeypot { position: absolute; left: -10000px; height: 0; overflow: hidden; }
 .remove { border: 0; background: transparent; color: #6e6e73; font: 600 13px var(--sim-font); cursor: pointer; padding: 0; }
 .question { margin-top: 22px; border: 1px solid #d2d2d7; border-radius: 18px; padding: 16px 16px 8px; background: #fff; box-shadow: none; }
+.question .choices { margin-top: 8px; }
 .result { margin-top: 22px; }
 .questionTitle { font-size: 17px; font-weight: 650; padding: 0 6px; }
 .companion { margin-top: 8px; }

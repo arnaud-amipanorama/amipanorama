@@ -31,7 +31,8 @@ import {
 import styles from "./simulator.module.css";
 
 type Tab = "toi" | "groupe";
-type Step = "who" | "destination" | "duration" | "opco" | "contract" | "result";
+type Step = "who" | "destination" | "duration" | "transport" | "opco" | "contract" | "result";
+type TransportQuote = "yes" | "no" | "";
 
 const euro = (value: number) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Math.round(value))} €`;
 
@@ -63,6 +64,21 @@ function blankRow(key: string, count = ""): GroupRow {
   return { key, opcoId: "", count, contractDate: "", contractStatus: "" };
 }
 
+function quoteAmount(quote: TransportQuote, price: string): number | null {
+  if (quote !== "yes") return null;
+  const value = Number(price);
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : null;
+}
+
+function transportReady(quote: TransportQuote, price: string): boolean {
+  if (quote === "no") return true;
+  return quote === "yes" && quoteAmount(quote, price) !== null;
+}
+
+function catalogueTransport(destination: string): number | null {
+  return PUBLIC_DESTINATIONS.find((place) => place.city === destination)?.transport ?? null;
+}
+
 export default function PublicSimulator() {
   const [tab, setTab] = useState<Tab>("toi");
   const [step, setStep] = useState<Step>("who");
@@ -72,8 +88,12 @@ export default function PublicSimulator() {
   const [opcoId, setOpcoId] = useState<string | null>(null);
   const [contractDate, setContractDate] = useState<ContractDateBucket | "">("");
   const [contractStatus, setContractStatus] = useState<ContractStatus | "">("");
+  const [transportQuote, setTransportQuote] = useState<TransportQuote>("");
+  const [transportPrice, setTransportPrice] = useState("");
   const [groupDestination, setGroupDestination] = useState("");
   const [groupDays, setGroupDays] = useState<number>(DEFAULT_PUBLIC_DURATION_DAYS);
+  const [groupTransportQuote, setGroupTransportQuote] = useState<TransportQuote>("");
+  const [groupTransportPrice, setGroupTransportPrice] = useState("");
   const [referentChoice, setReferentChoice] = useState<GroupReferentChoice>("keep");
   const [companions, setCompanions] = useState(1);
   const [rows, setRows] = useState<GroupRow[]>([blankRow("1", "1")]);
@@ -98,11 +118,13 @@ export default function PublicSimulator() {
       participants: 1,
       contractDate: contractDate || null,
       contractStatus: contractStatus || null,
+      transportPerPerson: quoteAmount(transportQuote, transportPrice),
     });
-  }, [contractDate, contractStatus, days, destination, opcoId, status, step]);
+  }, [contractDate, contractStatus, days, destination, opcoId, status, step, transportPrice, transportQuote]);
 
   const group: GroupEstimate | null = useMemo(() => {
     if (!groupDestination || groupDays < PUBLIC_MIN_DAYS || groupDays > PUBLIC_MAX_DAYS) return null;
+    if (!transportReady(groupTransportQuote, groupTransportPrice)) return null;
     const lines = rows.flatMap((row) => {
       const count = Math.round(Number(row.count));
       if (!Number.isFinite(count) || count < 1) return [];
@@ -118,8 +140,15 @@ export default function PublicSimulator() {
       }];
     });
     if (!lines.length || lines.length !== rows.filter((row) => Number(row.count) >= 1).length) return null;
-    return estimateGroupMobility({ destination: groupDestination, days: groupDays, lines, referentChoice, companions });
-  }, [companions, groupDays, groupDestination, referentChoice, rows]);
+    return estimateGroupMobility({
+      destination: groupDestination,
+      days: groupDays,
+      lines,
+      referentChoice,
+      companions,
+      transportPerPerson: quoteAmount(groupTransportQuote, groupTransportPrice),
+    });
+  }, [companions, groupDays, groupDestination, groupTransportPrice, groupTransportQuote, referentChoice, rows]);
 
   const go = (next: Step) => setStep(next);
 
@@ -173,7 +202,18 @@ export default function PublicSimulator() {
                 </label>
                 <div className={styles.actions}>
                   <button type="button" className={styles.ghost} onClick={() => go("destination")}>Retour</button>
-                  <button type="button" className={styles.primary} disabled={days < PUBLIC_MIN_DAYS || days > PUBLIC_MAX_DAYS} onClick={() => go(status === "etudiant" ? "result" : "opco")}>Continuer</button>
+                  <button type="button" className={styles.primary} disabled={days < PUBLIC_MIN_DAYS || days > PUBLIC_MAX_DAYS} onClick={() => go("transport")}>Continuer</button>
+                </div>
+              </>
+            )}
+
+            {step === "transport" && (
+              <>
+                <h1 className={styles.title}>Avez-vous déjà un devis de transport (avion ou train) ?</h1>
+                <TransportQuoteFields destination={destination} quote={transportQuote} price={transportPrice} onQuote={setTransportQuote} onPrice={setTransportPrice} />
+                <div className={styles.actions}>
+                  <button type="button" className={styles.ghost} onClick={() => go("duration")}>Retour</button>
+                  <button type="button" className={styles.primary} disabled={!transportReady(transportQuote, transportPrice)} onClick={() => go(status === "etudiant" ? "result" : "opco")}>Continuer</button>
                 </div>
               </>
             )}
@@ -195,7 +235,7 @@ export default function PublicSimulator() {
                   ))}
                 </div>
                 <div className={styles.actions}>
-                  <button type="button" className={styles.ghost} onClick={() => go("duration")}>Retour</button>
+                  <button type="button" className={styles.ghost} onClick={() => go("transport")}>Retour</button>
                   <button type="button" className={styles.primary} onClick={() => go(dateChoices.length || statusChoices.length ? "contract" : "result")}>Continuer</button>
                 </div>
               </>
@@ -229,7 +269,7 @@ export default function PublicSimulator() {
             {step === "result" && estimate && (
               <Result
                 estimate={estimate}
-                onBack={() => go(status === "etudiant" ? "duration" : dateChoices.length || statusChoices.length ? "contract" : "opco")}
+                onBack={() => go(status === "etudiant" ? "transport" : dateChoices.length || statusChoices.length ? "contract" : "opco")}
               />
             )}
           </section>
@@ -249,6 +289,10 @@ export default function PublicSimulator() {
             <label className={styles.field}>Durée en jours
               <input type="number" min={PUBLIC_MIN_DAYS} max={PUBLIC_MAX_DAYS} value={groupDays} onChange={(event) => setGroupDays(Number(event.target.value))} />
             </label>
+            <fieldset className={styles.question}>
+              <legend className={styles.questionTitle}>Avez-vous déjà un devis de transport (avion ou train) ?</legend>
+              <TransportQuoteFields destination={groupDestination} quote={groupTransportQuote} price={groupTransportPrice} onQuote={setGroupTransportQuote} onPrice={setGroupTransportPrice} />
+            </fieldset>
             <div className={styles.stack}>
               {rows.map((row) => (
                 <GroupRowEditor key={row.key} row={row} canRemove={rows.length > 1} onChange={(next) => setRows(rows.map((item) => item.key === row.key ? next : item))} onRemove={() => setRows(rows.filter((item) => item.key !== row.key))} />
@@ -258,11 +302,40 @@ export default function PublicSimulator() {
               <button type="button" className={styles.ghost} onClick={() => { const key = String(nextRow.current++); setRows([...rows, blankRow(key)]); }}>Ajouter un OPCO</button>
             </div>
             <ReferentChoice choice={referentChoice} companions={companions} onChoice={setReferentChoice} onCompanions={setCompanions} />
-            {group ? <GroupResult group={group} /> : <p className={styles.hint}>Choisis la destination, une durée entre {PUBLIC_MIN_DAYS} et {PUBLIC_MAX_DAYS} jours, puis complète chaque ligne.</p>}
+            {group ? <GroupResult group={group} /> : <p className={styles.hint}>Choisis la destination, une durée entre {PUBLIC_MIN_DAYS} et {PUBLIC_MAX_DAYS} jours, le transport, puis complète chaque ligne.</p>}
           </section>
         )}
       </div>
     </div>
+  );
+}
+
+function TransportQuoteFields({ destination, quote, price, onQuote, onPrice }: {
+  destination: string;
+  quote: TransportQuote;
+  price: string;
+  onQuote: (quote: TransportQuote) => void;
+  onPrice: (price: string) => void;
+}) {
+  const average = catalogueTransport(destination);
+  return (
+    <>
+      <div className={styles.choices} role="radiogroup" aria-label="Avez-vous déjà un devis de transport (avion ou train) ?">
+        <button type="button" role="radio" aria-checked={quote === "yes"} className={`${styles.choice}${quote === "yes" ? ` ${styles.choiceOn}` : ""}`} onClick={() => onQuote("yes")}>Oui</button>
+        <button type="button" role="radio" aria-checked={quote === "no"} className={`${styles.choice}${quote === "no" ? ` ${styles.choiceOn}` : ""}`} onClick={() => onQuote("no")}>Non</button>
+      </div>
+      {quote === "yes" && (
+        <label className={styles.field}>Prix aller-retour par personne
+          <input type="number" min={1} inputMode="numeric" value={price} onChange={(event) => onPrice(event.target.value)} />
+        </label>
+      )}
+      {quote === "no" && average !== null && (
+        <p className={styles.hint}>Tarif moyen estimé, d’après nos informations : {euro(average)} par personne, au départ de Paris.</p>
+      )}
+      {quote === "no" && average === null && (
+        <p className={styles.hint}>Choisis d’abord la destination. Le tarif moyen estimé, d’après nos informations, dépend de la ville.</p>
+      )}
+    </>
   );
 }
 
@@ -362,6 +435,7 @@ function Result({ estimate, onBack }: { estimate: PublicEstimate; onBack: () => 
       <h1 className={styles.title}>{estimate.title}</h1>
       {estimate.footnote && <p className={styles.footnote}>{estimate.footnote}</p>}
       <p className={styles.lead}>{estimate.text}</p>
+      <TransportLine euros={estimate.transportEuros} quoted={estimate.transportQuoted} />
       <Figures stay={estimate.stayEuros} funding={estimate.fundingEuros} remainder={estimate.remainderEuros} />
       {estimate.referentNote && <p className={styles.referentNote}>{estimate.referentNote}</p>}
       <p className={styles.watch}>{estimate.watchNote}</p>
@@ -382,6 +456,7 @@ function GroupResult({ group }: { group: GroupEstimate }) {
       <h2 className={styles.title}>{group.title}</h2>
       {group.footnote && <p className={styles.footnote}>{group.footnote}</p>}
       <p className={styles.lead}>{group.text}</p>
+      <TransportLine euros={group.transportPerPersonEuros} quoted={group.transportQuoted} />
       <div className={`${styles.figures} ${styles.figuresGroup}`}>
         <div><span>Total du groupe</span><b>{euro(group.totalStayEuros)}</b></div>
         <div><span>Financement OPCO</span><b>{euro(group.totalFundingEuros)}</b></div>
@@ -429,6 +504,16 @@ function GroupResult({ group }: { group: GroupEstimate }) {
       <p className={styles.referentNote}>{group.referentNote}</p>
       <LeadForm summary={groupSummary(group)} profil="Groupe" destination={group.destination} taille={String(group.apprentices)} />
     </div>
+  );
+}
+
+function TransportLine({ euros, quoted }: { euros: number; quoted: boolean }) {
+  return (
+    <p className={styles.referentNote}>
+      {quoted
+        ? `Transport : ${euro(euros)} par personne, d’après le devis.`
+        : `Transport : ${euro(euros)} par personne, tarif moyen estimé, d’après nos informations.`}
+    </p>
   );
 }
 
