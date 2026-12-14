@@ -213,12 +213,40 @@ export const COST_DEFAULTS = { programmeBase: 989, programmePerExtraNight: 60, r
 export function programmeCostForNights(nights: number): number { return COST_DEFAULTS.programmeBase + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }
 
 export type DestinationTariff = { programme: number; billets: number; zone: "europe" | "international"; /** True seulement dans l’Union européenne. Londres est en zone Europe du catalogue, mais hors UE. */ eu: boolean };
+
+/**
+ * `programme` est le séjour AMI (hébergement et programme), sans le billet.
+ * `billets` est le seul transport aller-retour par personne, au départ de Paris.
+ * Un devis saisi remplace `billets` et n’est pas ajouté au programme : pas de double compte.
+ * Les règles qui lisent le coût de transport (Uniformation dans l’UE, OCAPIAT, Constructys,
+ * OPCO 2i et OPCO Mobilités 2026 via les dépenses éligibles) reçoivent ce montant.
+ * Les forfaits AKTO, AFDAS, OPCO EP, ATLAS et L’Opcommerce, ainsi qu’OPCO Santé
+ * (repas et nuitées) et Uniformation hors UE, ne reçoivent pas le billet en plus.
+ *
+ * Budgets milieu de gamme, réservation anticipée, avec un bagage quand le tarif nu ne l’inclut pas.
+ * Sous un départ en pointe ou de dernière minute. Repères lus en décembre 2026 :
+ * - Séville 250 € et Montréal 650 € : ancres du simulateur.
+ *   FlyDown, moyenne sans bagage, Séville ~116 € (14/12/2026) : https://getflydown.com/fr/prices-from/paris
+ *   Algofly, Montréal « prix moyen » 548 € : https://www.algofly.fr/statistiques/connaitre-le-bon-prix-pour-un-billet-d-avion.php
+ * - Londres, médiane Tarmako 102 € (172 dates) : https://tarmako.com/en/flights/ → budget 180 €
+ * - Rome, médiane Tarmako 178 € → 220 €. Berlin, médiane Tarmako 182 € → 200 €
+ * - Malte, moyenne FlyDown ~145 € sans bagage → 220 €
+ * - Marrakech, médiane Tarmako 177 € et Algofly « prix moyen » 180 € → 220 €
+ * - New York, médiane Tarmako 546 € (bagage long-courrier souvent inclus) → 550 €
+ * - Miami, habituel Skyquest depuis Paris 414 € (12/12/2026) : https://skyquest.fr/guides/bon-prix-billet-avion → 500 €
+ * - Séoul, habituel Skyquest depuis Paris 592 € → 650 €
+ */
 export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
-  "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false }, "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
-  "Londres": { programme: 1389, billets: 250, zone: "europe", eu: false }, "Rome": { programme: 989, billets: 250, zone: "europe", eu: true },
-  "New York": { programme: 1489, billets: 600, zone: "international", eu: false }, "Miami": { programme: 1389, billets: 600, zone: "international", eu: false },
-  "Séoul": { programme: 1489, billets: 700, zone: "international", eu: false }, "Malte": { programme: 1189, billets: 300, zone: "europe", eu: true },
-  "Maroc": { programme: 1089, billets: 400, zone: "international", eu: false }, "Berlin": { programme: 1389, billets: 200, zone: "europe", eu: true },
+  "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false },
+  "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
+  "Londres": { programme: 1389, billets: 180, zone: "europe", eu: false },
+  "Rome": { programme: 989, billets: 220, zone: "europe", eu: true },
+  "New York": { programme: 1489, billets: 550, zone: "international", eu: false },
+  "Miami": { programme: 1389, billets: 500, zone: "international", eu: false },
+  "Séoul": { programme: 1489, billets: 650, zone: "international", eu: false },
+  "Malte": { programme: 1189, billets: 220, zone: "europe", eu: true },
+  "Maroc": { programme: 1089, billets: 220, zone: "international", eu: false },
+  "Berlin": { programme: 1389, billets: 200, zone: "europe", eu: true },
 };
 export const DESTINATION_NAMES = Object.keys(DESTINATION_TARIFFS);
 export function programmeForDestination(name: string, nights: number): number { const base = DESTINATION_TARIFFS[name]?.programme ?? COST_DEFAULTS.programmeBase; return base + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }

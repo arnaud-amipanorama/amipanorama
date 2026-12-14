@@ -44,6 +44,7 @@
 .sectors { margin: 8px 0 0; padding-left: 18px; }
 .sectors strong { color: #1d1d1f; font-weight: 650; }
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+.figuresGroup { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .figures div { background: #fff; border: 1px solid #d2d2d7; border-radius: 18px; padding: 12px; box-shadow: none; }
 .figures span { display: block; color: #6e6e73; font-size: 12px; margin-bottom: 4px; }
 .figures b { font-size: 18px; letter-spacing: -0.02em; }
@@ -59,10 +60,21 @@
 .success { margin-top: 14px; color: #1d1d1f; font-size: 15px; }
 .honeypot { position: absolute; left: -10000px; height: 0; overflow: hidden; }
 .remove { border: 0; background: transparent; color: #6e6e73; font: 600 13px var(--sim-font); cursor: pointer; padding: 0; }
+.question { margin-top: 22px; border: 1px solid #d2d2d7; border-radius: 18px; padding: 16px 16px 8px; background: #fff; box-shadow: none; }
+.question .choices { margin-top: 8px; }
+.result { margin-top: 22px; }
+.questionTitle { font-size: 17px; font-weight: 650; padding: 0 6px; }
+.companion { margin-top: 8px; }
+.stepper { display: inline-flex; align-items: center; margin: 8px 0 12px; border: 1px solid #d2d2d7; border-radius: 999px; background: #fff; box-shadow: none; }
+.stepper button { width: 40px; height: 40px; border: 0; background: transparent; color: #1d1d1f; font: 600 20px/1 var(--sim-font); cursor: pointer; box-shadow: none; }
+.stepper input { width: 56px; border: 0; border-left: 1px solid #d2d2d7; border-right: 1px solid #d2d2d7; border-radius: 0; text-align: center; font: 600 16px var(--sim-font); background: #fff; color: #1d1d1f; padding: 8px 0; box-shadow: none; }
+.breakdown { margin: 4px 0 8px; }
+.breakdown p { margin: 6px 0; font-size: 14px; line-height: 1.45; color: #1d1d1f; }
+.cautions { margin: 12px 0 0; padding-left: 18px; color: #6e6e73; font-size: 13px; line-height: 1.45; }
 
 @media (max-width: 700px) {
   .page { padding-top: 100px; }
-  .grid, .figures, .pair { grid-template-columns: 1fr; }
+  .grid, .figures, .figuresGroup, .pair { grid-template-columns: 1fr; }
   .card { padding: 22px 16px; }
   .table { display: block; overflow-x: auto; }
 }
