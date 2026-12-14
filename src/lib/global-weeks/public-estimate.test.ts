@@ -108,6 +108,7 @@ describe("simulateur public", () => {
       ["Londres", 1569, 417, 1152],
       ["New York", 2239, 741, 1498],
       ["Rome", 1209, 455, 754],
+      ["Milan", 1429, 445, 984],
       ["Miami", 2139, 741, 1398],
       ["Malte", 1409, 455, 954],
       ["Maroc", 1309, 495, 814],
@@ -145,8 +146,8 @@ describe("corrections de barème", () => {
     expect(SIMULATOR_INTRO).toContain("D’après nos informations");
     expect(`${SIMULATOR_INTRO} ${FUNDED_TITLE} ${FUNDED_FOOTNOTE}`).not.toMatch(banned);
     expect(FUNDED_FOOTNOTE).toBe("*Dans la majorité des cas, par l’OPCO de ton entreprise.");
-    expect(PUBLIC_DESTINATIONS.map((item) => item.city)).toEqual(expect.arrayContaining(["Rome", "Malte", "Berlin", "Miami", "Maroc", "Séoul"]));
-    expect(PUBLIC_DESTINATIONS).toHaveLength(10);
+    expect(PUBLIC_DESTINATIONS.map((item) => item.city)).toEqual(expect.arrayContaining(["Rome", "Milan", "Malte", "Berlin", "Miami", "Maroc", "Séoul"]));
+    expect(PUBLIC_DESTINATIONS).toHaveLength(11);
   });
 
   it("applique le barème ATLAS d’avant le 1er avril 2026, plafonné au prix du séjour", () => {

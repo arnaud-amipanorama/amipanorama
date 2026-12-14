@@ -44,6 +44,7 @@ const PLACES: Record<string, string> = {
   "Séville": "Espagne",
   "Londres": "Royaume-Uni",
   "Rome": "Italie",
+  "Milan": "Italie",
   "New York": "États-Unis",
   "Miami": "États-Unis",
   "Séoul": "Corée du Sud",
