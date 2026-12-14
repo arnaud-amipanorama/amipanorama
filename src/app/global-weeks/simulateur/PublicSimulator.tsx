@@ -15,13 +15,16 @@ import {
   SIMULATOR_INTRO,
   contractDateChoices,
   contractStatusChoices,
+  GROUP_REFERENT_CHOICES,
   estimateGroupMobility,
   estimatePublicMobility,
   estimateSummary,
   groupSummary,
+  stepCompanionCount,
   type ContractDateBucket,
   type ContractStatus,
   type GroupEstimate,
+  type GroupReferentChoice,
   type PublicEstimate,
   type PublicStatus,
 } from "@/lib/global-weeks/public-estimate";
@@ -71,6 +74,8 @@ export default function PublicSimulator() {
   const [contractStatus, setContractStatus] = useState<ContractStatus | "">("");
   const [groupDestination, setGroupDestination] = useState("");
   const [groupDays, setGroupDays] = useState<number>(DEFAULT_PUBLIC_DURATION_DAYS);
+  const [referentChoice, setReferentChoice] = useState<GroupReferentChoice>("keep");
+  const [companions, setCompanions] = useState(1);
   const [rows, setRows] = useState<GroupRow[]>([blankRow("1", "1")]);
   const nextRow = useRef(2);
 
@@ -113,8 +118,8 @@ export default function PublicSimulator() {
       }];
     });
     if (!lines.length || lines.length !== rows.filter((row) => Number(row.count) >= 1).length) return null;
-    return estimateGroupMobility({ destination: groupDestination, days: groupDays, lines });
-  }, [groupDays, groupDestination, rows]);
+    return estimateGroupMobility({ destination: groupDestination, days: groupDays, lines, referentChoice, companions });
+  }, [companions, groupDays, groupDestination, referentChoice, rows]);
 
   const go = (next: Step) => setStep(next);
 
@@ -252,6 +257,7 @@ export default function PublicSimulator() {
             <div className={styles.actions}>
               <button type="button" className={styles.ghost} onClick={() => { const key = String(nextRow.current++); setRows([...rows, blankRow(key)]); }}>Ajouter un OPCO</button>
             </div>
+            <ReferentChoice choice={referentChoice} companions={companions} onChoice={setReferentChoice} onCompanions={setCompanions} />
             {group ? <GroupResult group={group} /> : <p className={styles.hint}>Choisis la destination, une durée entre {PUBLIC_MIN_DAYS} et {PUBLIC_MAX_DAYS} jours, puis complète chaque ligne.</p>}
           </section>
         )}
@@ -271,6 +277,44 @@ function OpcoHelper() {
         <li><strong>{PUBLIC_SECTOR_OPCO.label}.</strong> {PUBLIC_SECTOR_OPCO.sector}</li>
       </ul>
     </details>
+  );
+}
+
+function ReferentChoice({ choice, companions, onChoice, onCompanions }: {
+  choice: GroupReferentChoice;
+  companions: number;
+  onChoice: (choice: GroupReferentChoice) => void;
+  onCompanions: (count: number) => void;
+}) {
+  return (
+    <fieldset className={styles.question}>
+      <legend className={styles.questionTitle}>Que faites-vous des frais de référent mobilité ?</legend>
+      <p className={styles.lead}>D’après nos informations, l’OPCO verse à l’établissement un forfait de référent mobilité par apprenti. Ce montant est distinct de l’aide de l’apprenti et financé selon le forfait de l’OPCO.</p>
+      <div className={styles.choices} role="radiogroup" aria-label="Usage des frais de référent mobilité">
+        {GROUP_REFERENT_CHOICES.map((option) => (
+          <button type="button" key={option.id} role="radio" aria-checked={choice === option.id} className={`${styles.choice}${choice === option.id ? ` ${styles.choiceOn}` : ""}`} onClick={() => onChoice(option.id)}>
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {choice === "companions" && (
+        <div className={styles.companion}>
+          <p className={styles.hint}>Nombre d’accompagnateurs. Le coût de chacun reprend le prix indicatif du séjour, pour la destination et la durée choisies.</p>
+          <div className={styles.stepper} role="group" aria-label="Nombre d’accompagnateurs">
+            <button type="button" aria-label="Moins d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, -1))}>−</button>
+            <input
+              aria-label="Nombre d’accompagnateurs"
+              type="number"
+              min={1}
+              inputMode="numeric"
+              value={companions}
+              onChange={(event) => onCompanions(stepCompanionCount(Number(event.target.value), 0))}
+            />
+            <button type="button" aria-label="Plus d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, 1))}>+</button>
+          </div>
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -334,11 +378,33 @@ function Result({ estimate, onBack }: { estimate: PublicEstimate; onBack: () => 
 
 function GroupResult({ group }: { group: GroupEstimate }) {
   return (
-    <div>
+    <div className={styles.result}>
       <h2 className={styles.title}>{group.title}</h2>
       {group.footnote && <p className={styles.footnote}>{group.footnote}</p>}
       <p className={styles.lead}>{group.text}</p>
-      <Figures stay={group.totalStayEuros} funding={group.totalFundingEuros} remainder={group.totalRemainderEuros} total />
+      <div className={`${styles.figures} ${styles.figuresGroup}`}>
+        <div><span>Total du groupe</span><b>{euro(group.totalStayEuros)}</b></div>
+        <div><span>Financement OPCO</span><b>{euro(group.totalFundingEuros)}</b></div>
+        <div><span>Frais de référent réinjectés</span><b>{euro(group.reinjectedEuros)}</b></div>
+        <div><span>Reste à charge du groupe</span><b>{euro(group.totalRemainderEuros)}</b></div>
+        <div><span>Reste moyen par apprenti</span><b>environ {euro(group.averageRemainderEuros)}</b></div>
+      </div>
+      <div className={styles.breakdown}>
+        <p>Total des frais de référent : <b>{euro(group.referentFeesTotalEuros)}</b>.</p>
+        {group.referentChoice === "companions" && (
+          <>
+            <p>Coût des accompagnateurs : <b>{group.companions} × {euro(group.companionCostPerPersonEuros)}</b>, soit <b>{euro(group.companionCostTotalEuros)}</b>.</p>
+            <p>Accompagnateurs couverts : <b>{euro(group.companionsCoveredEuros)}</b>.</p>
+            <p>Montant réinjecté : <b>{euro(group.reinjectedEuros)}</b>.</p>
+            {group.remainingCompanionEuros > 0 && (
+              <p>Les frais de référent ne couvrent pas tous les accompagnateurs. Coût d’accompagnateur restant : <b>{euro(group.remainingCompanionEuros)}</b>.</p>
+            )}
+          </>
+        )}
+        {group.referentChoice === "keep" && <p>Ces frais restent en interne. Rien n’est réinjecté dans le séjour.</p>}
+        {group.unusedReferentEuros > 0 && <p>{euro(group.unusedReferentEuros)} de frais de référent dépassent le reste à charge du groupe et restent en sus.</p>}
+      </div>
+      <p className={styles.referentNote}>Le financement et les frais de référent sont indiqués d’après nos informations, financés selon le forfait de l’OPCO.</p>
       <table className={styles.table}>
         <thead>
           <tr><th>OPCO</th><th>Apprentis</th><th>Aide par personne</th><th>Total</th><th>Reste par personne</th></tr>
@@ -346,7 +412,7 @@ function GroupResult({ group }: { group: GroupEstimate }) {
         <tbody>
           {group.lines.map((line, index) => (
             <tr key={`${line.label}-${index}`}>
-              <td>{line.label}</td>
+              <td>{line.label}<span className={styles.hint}>Forfait référent {euro(line.referentPerPersonEuros)}{line.referentToConfirm ? ", à vérifier" : ""}</span></td>
               <td>{line.count}</td>
               <td>{euro(line.fundingPerPersonEuros)}</td>
               <td>{euro(line.fundingTotalEuros)}</td>
@@ -355,6 +421,11 @@ function GroupResult({ group }: { group: GroupEstimate }) {
           ))}
         </tbody>
       </table>
+      {group.referentCautions.length > 0 && (
+        <ul className={styles.cautions}>
+          {group.referentCautions.map((caution) => <li key={caution}>{caution}</li>)}
+        </ul>
+      )}
       <p className={styles.referentNote}>{group.referentNote}</p>
       <LeadForm summary={groupSummary(group)} profil="Groupe" destination={group.destination} taille={String(group.apprentices)} />
     </div>

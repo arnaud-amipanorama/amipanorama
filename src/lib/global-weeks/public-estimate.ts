@@ -1,4 +1,10 @@
 import { fundingExamplePhrase, fundingWatchNote } from "@/data/globalWeeks";
+import {
+  GROUP_REFERENT_CHOICES,
+  applyReferentPolicy,
+  describePublicReferent,
+  type GroupReferentChoice,
+} from "@/lib/global-weeks/group-referent";
 import { DESTINATION_NAMES, DESTINATION_TARIFFS, OPCOS, OPCO_SECTORS } from "@/lib/simulator/opco-config";
 import {
   INITIAL_GUIDED_ANSWERS,
@@ -6,6 +12,9 @@ import {
   type ContractMode,
   type GuidedAnswers,
 } from "@/lib/simulator/guided";
+
+export type { GroupReferentChoice } from "@/lib/global-weeks/group-referent";
+export { GROUP_REFERENT_CHOICES, stepCompanionCount } from "@/lib/global-weeks/group-referent";
 
 export const PUBLIC_DURATION_DAYS = [7, 8, 14, 15, 21, 30] as const;
 export const DEFAULT_PUBLIC_DURATION_DAYS = 8;
@@ -102,6 +111,10 @@ export type GroupLineEstimate = {
   fundingTotalEuros: number;
   remainderPerPersonEuros: number;
   remainderTotalEuros: number;
+  /** Forfait référent par apprenti, hors calcul individuel. */
+  referentPerPersonEuros: number;
+  referentToConfirm: boolean;
+  referentCaution: string | null;
 };
 
 export type GroupEstimate = {
@@ -111,12 +124,25 @@ export type GroupEstimate = {
   stayPerPersonEuros: number;
   totalStayEuros: number;
   totalFundingEuros: number;
+  /** Reste à charge du groupe après le choix de l'établissement. Égal au reste avant réinjection quand le choix est « keep ». */
   totalRemainderEuros: number;
   lines: GroupLineEstimate[];
   referentNote: string;
   title: string;
   footnote: string | null;
   text: string;
+  referentChoice: GroupReferentChoice;
+  referentChoiceLabel: string;
+  companions: number;
+  referentFeesTotalEuros: number;
+  reinjectedEuros: number;
+  unusedReferentEuros: number;
+  companionCostPerPersonEuros: number;
+  companionCostTotalEuros: number;
+  companionsCoveredEuros: number;
+  remainingCompanionEuros: number;
+  averageRemainderEuros: number;
+  referentCautions: string[];
 };
 
 const DATE_LABEL: Record<ContractDateBucket, string> = {
@@ -200,11 +226,28 @@ function answersFor(input: PublicEstimateInput, participants: number, mode: Cont
   };
 }
 
+const PERSONAL_ZERO_TITLE = "D’après nos informations, ton calcul personnel est de 0 €.";
+
+/** Le titre individuel parle à un jeune. Le groupe s’adresse à l’établissement. */
+function groupHeading(heading: { title: string; footnote: string | null }, apprentices: number): { title: string; footnote: string | null } {
+  if (!apprentices) return { title: PERSONAL_ZERO_TITLE, footnote: null };
+  if (heading.title === FUNDED_TITLE) {
+    return { title: "Le séjour du groupe est financé en grande partie*", footnote: "*Dans la majorité des cas, par l’OPCO de l’entreprise." };
+  }
+  if (heading.title === PERSONAL_ZERO_TITLE) {
+    return { title: "D’après nos informations, le financement OPCO de ce groupe est de 0 €.", footnote: null };
+  }
+  if (heading.title === "D’après nos informations, une aide accompagne ton séjour.") {
+    return { title: "D’après nos informations, une aide accompagne le séjour du groupe.", footnote: null };
+  }
+  return heading;
+}
+
 function fundedTitle(funding: number | null, stay: number): { title: string; footnote: string | null } {
   if (funding !== null && funding > 0 && stay > 0 && funding * 2 >= stay) {
     return { title: FUNDED_TITLE, footnote: FUNDED_FOOTNOTE };
   }
-  if (funding === 0) return { title: "D’après nos informations, ton calcul personnel est de 0 €.", footnote: null };
+  if (funding === 0) return { title: PERSONAL_ZERO_TITLE, footnote: null };
   if (funding === null) return { title: "Ton séjour se prépare avec AMI Panorama.", footnote: null };
   return { title: "D’après nos informations, une aide accompagne ton séjour.", footnote: null };
 }
@@ -297,7 +340,15 @@ export function estimatePublicMobility(input: PublicEstimateInput): PublicEstima
   return estimateCore(input, participants);
 }
 
-export function estimateGroupMobility(input: { destination: string; days: number; lines: GroupLineInput[] }): GroupEstimate {
+export function estimateGroupMobility(input: {
+  destination: string;
+  days: number;
+  lines: GroupLineInput[];
+  /** Défaut : les frais de référent restent en interne et ne changent pas le reste à charge. */
+  referentChoice?: GroupReferentChoice;
+  companions?: number;
+}): GroupEstimate {
+  const choice = input.referentChoice ?? "keep";
   const lines = input.lines
     .map((line) => ({ ...line, count: Math.max(0, Math.round(line.count)) }))
     .filter((line) => line.count > 0)
@@ -315,6 +366,12 @@ export function estimateGroupMobility(input: { destination: string; days: number
         },
         line.count,
       );
+      const referent = describePublicReferent({
+        opcoId: line.opcoId,
+        days: estimate.days,
+        destination: input.destination,
+        contractDate: line.contractDate,
+      });
       const perPerson = estimate.fundingEuros ?? 0;
       return {
         opcoId: line.opcoId,
@@ -324,6 +381,9 @@ export function estimateGroupMobility(input: { destination: string; days: number
         fundingTotalEuros: perPerson * line.count,
         remainderPerPersonEuros: estimate.remainderEuros,
         remainderTotalEuros: estimate.remainderEuros * line.count,
+        referentPerPersonEuros: referent.perPersonEuros,
+        referentToConfirm: referent.toConfirm,
+        referentCaution: referent.caution,
       };
     });
   const apprentices = lines.reduce((sum, line) => sum + line.count, 0);
@@ -334,11 +394,25 @@ export function estimateGroupMobility(input: { destination: string; days: number
   const stayPerPersonEuros = sample.stayEuros;
   const totalStayEuros = stayPerPersonEuros * apprentices;
   const totalFundingEuros = lines.reduce((sum, line) => sum + line.fundingTotalEuros, 0);
-  const totalRemainderEuros = lines.reduce((sum, line) => sum + line.remainderTotalEuros, 0);
-  const heading = fundedTitle(apprentices ? totalFundingEuros / apprentices : 0, stayPerPersonEuros);
+  const remainderBeforeEuros = lines.reduce((sum, line) => sum + line.remainderTotalEuros, 0);
+  const referentFeesTotalEuros = lines.reduce((sum, line) => sum + line.referentPerPersonEuros * line.count, 0);
+  const policy = applyReferentPolicy({
+    stayPerPersonEuros,
+    apprentices,
+    referentFeesTotalEuros,
+    remainderBeforeEuros,
+    choice,
+    companions: input.companions ?? 1,
+  });
+  const heading = groupHeading(fundedTitle(apprentices ? totalFundingEuros / apprentices : 0, stayPerPersonEuros), apprentices);
+  const keptText = `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, l’aide personnelle estimée est d’environ ${euros(totalFundingEuros)} au total, et le reste à charge d’environ ${euros(remainderBeforeEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
+  const reinjectedText = `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, le financement OPCO est d’environ ${euros(totalFundingEuros)}, les frais de référent réinjectés d’environ ${euros(policy.reinjectedEuros)}, et le reste à charge d’environ ${euros(policy.remainderEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
   const text = apprentices === 0
     ? "Ajoute au moins un apprenti pour voir l’estimation."
-    : `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, l’aide personnelle estimée est d’environ ${euros(totalFundingEuros)} au total, et le reste à charge d’environ ${euros(totalRemainderEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
+    : choice === "keep"
+      ? keptText
+      : reinjectedText;
+  const referentCautions = [...new Set(lines.map((line) => line.referentCaution).filter((caution): caution is string => Boolean(caution)))];
 
   return {
     destination: input.destination,
@@ -347,12 +421,26 @@ export function estimateGroupMobility(input: { destination: string; days: number
     stayPerPersonEuros,
     totalStayEuros,
     totalFundingEuros,
-    totalRemainderEuros,
+    totalRemainderEuros: policy.remainderEuros,
     lines,
-    referentNote: REFERENT_MOBILITY_NOTE,
-    title: apprentices ? heading.title : "D’après nos informations, ton calcul personnel est de 0 €.",
-    footnote: apprentices ? heading.footnote : null,
+    referentNote: choice === "keep"
+      ? REFERENT_MOBILITY_NOTE
+      : "D’après nos informations, les frais de référent mobilité retenus ici sont financés selon le forfait de l’OPCO. Le montant réinjecté vient réduire le reste à charge du groupe.",
+    title: heading.title,
+    footnote: heading.footnote,
     text,
+    referentChoice: choice,
+    referentChoiceLabel: GROUP_REFERENT_CHOICES.find((item) => item.id === choice)?.label ?? GROUP_REFERENT_CHOICES[2].label,
+    companions: policy.companions,
+    referentFeesTotalEuros: policy.referentFeesTotalEuros,
+    reinjectedEuros: policy.reinjectedEuros,
+    unusedReferentEuros: policy.unusedReferentEuros,
+    companionCostPerPersonEuros: policy.companionCostPerPersonEuros,
+    companionCostTotalEuros: policy.companionCostTotalEuros,
+    companionsCoveredEuros: policy.companionsCoveredEuros,
+    remainingCompanionEuros: policy.remainingCompanionEuros,
+    averageRemainderEuros: policy.averageRemainderEuros,
+    referentCautions,
   };
 }
 
@@ -385,11 +473,19 @@ export function groupSummary(group: GroupEstimate): string {
     `Destination : ${group.destination}`,
     `Durée : ${group.days} jours`,
     `Apprentis : ${group.apprentices}`,
-    ...group.lines.map((line) => `${line.label} × ${line.count} : ${line.fundingPerPersonEuros} € par personne, ${line.fundingTotalEuros} € au total, reste ${line.remainderPerPersonEuros} € par personne`),
+    ...group.lines.map((line) => `${line.label} × ${line.count} : ${line.fundingPerPersonEuros} € par personne, ${line.fundingTotalEuros} € au total, reste ${line.remainderPerPersonEuros} € par personne, forfait référent ${line.referentPerPersonEuros} €`),
     `Aide personnelle totale : ${group.totalFundingEuros} €`,
-    `Reste à charge total : ${group.totalRemainderEuros} €`,
+    `Choix des frais de référent : ${group.referentChoiceLabel}`,
+    `Frais de référent : ${group.referentFeesTotalEuros} €`,
+    `Frais de référent réinjectés : ${group.reinjectedEuros} €`,
+    `Accompagnateurs : ${group.companions}`,
+    `Accompagnateurs couverts : ${group.companionsCoveredEuros} €`,
+    `Coût d’accompagnateur restant : ${group.remainingCompanionEuros} €`,
+    `Reste à charge du groupe : ${group.totalRemainderEuros} €`,
+    `Reste moyen par apprenti : ${Math.round(group.averageRemainderEuros)} €`,
     group.text,
     group.referentNote,
+    ...group.referentCautions,
   ];
   return lines.join("\n");
 }
