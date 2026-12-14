@@ -212,8 +212,8 @@ export default function PublicSimulator() {
 
             {step === "transport" && (
               <>
-                <h1 className={styles.title}>Avez-vous déjà un devis de transport (avion ou train) ?</h1>
-                <TransportQuoteFields destination={destination} quote={transportQuote} price={transportPrice} onQuote={setTransportQuote} onPrice={setTransportPrice} />
+                <h1 id="solo-transport" className={styles.title}>Avez-vous déjà un devis de transport (avion ou train) ?</h1>
+                <TransportQuoteFields name="solo-transport" labelId="solo-transport" destination={destination} quote={transportQuote} price={transportPrice} onQuote={setTransportQuote} onPrice={setTransportPrice} />
                 <div className={styles.actions}>
                   <button type="button" className={styles.ghost} onClick={() => go("duration")}>Retour</button>
                   <button type="button" className={styles.primary} disabled={!transportReady(transportQuote, transportPrice)} onClick={() => go(status === "etudiant" ? "result" : "opco")}>Continuer</button>
@@ -279,41 +279,58 @@ export default function PublicSimulator() {
         )}
 
         {tab === "groupe" && (
-          <section className={styles.card}>
-            <h1 className={styles.title}>Estimation pour un groupe</h1>
-            <p className={styles.lead}>Pour une école ou un enseignant. Indique la destination, la durée, puis le nombre d’apprentis par OPCO. Le total et le détail s’affichent tout de suite.</p>
-            <OpcoHelper />
-            <label className={styles.field}>Destination
-              <select value={groupDestination} onChange={(event) => setGroupDestination(event.target.value)}>
-                <option value="">Choisir</option>
-                {PUBLIC_DESTINATIONS.map((place) => <option key={place.city} value={place.city}>{place.city}</option>)}
-              </select>
-            </label>
-            <label className={styles.field}>Durée en jours
-              <input type="number" min={PUBLIC_MIN_DAYS} max={PUBLIC_MAX_DAYS} value={groupDays} onChange={(event) => setGroupDays(Number(event.target.value))} />
-            </label>
-            <fieldset className={styles.question}>
-              <legend className={styles.questionTitle}>Avez-vous déjà un devis de transport (avion ou train) ?</legend>
-              <TransportQuoteFields destination={groupDestination} quote={groupTransportQuote} price={groupTransportPrice} onQuote={setGroupTransportQuote} onPrice={setGroupTransportPrice} />
-            </fieldset>
-            <div className={styles.stack}>
-              {rows.map((row) => (
-                <GroupRowEditor key={row.key} row={row} canRemove={rows.length > 1} onChange={(next) => setRows(rows.map((item) => item.key === row.key ? next : item))} onRemove={() => setRows(rows.filter((item) => item.key !== row.key))} />
-              ))}
-            </div>
-            <div className={styles.actions}>
-              <button type="button" className={styles.ghost} onClick={() => { const key = String(nextRow.current++); setRows([...rows, blankRow(key)]); }}>Ajouter un OPCO</button>
-            </div>
-            <ReferentChoice choice={referentChoice} companions={companions} onChoice={setReferentChoice} onCompanions={setCompanions} />
-            {group ? <GroupResult group={group} /> : <p className={styles.hint}>Choisis la destination, une durée entre {PUBLIC_MIN_DAYS} et {PUBLIC_MAX_DAYS} jours, le transport, puis complète chaque ligne.</p>}
-          </section>
+          <div className={styles.flow}>
+            <section className={styles.card}>
+              <h1 className={styles.title}>Estimation pour un groupe</h1>
+              <p className={styles.lead}>Pour une école ou un enseignant. Indique la destination, la durée, puis le nombre d’apprentis par OPCO. Le total et le détail s’affichent tout de suite.</p>
+              <OpcoHelper />
+              <label className={styles.field}>Destination
+                <select value={groupDestination} onChange={(event) => setGroupDestination(event.target.value)}>
+                  <option value="">Choisir</option>
+                  {PUBLIC_DESTINATIONS.map((place) => <option key={place.city} value={place.city}>{place.city}</option>)}
+                </select>
+              </label>
+              <label className={styles.field}>Durée en jours
+                <input type="number" min={PUBLIC_MIN_DAYS} max={PUBLIC_MAX_DAYS} value={groupDays} onChange={(event) => setGroupDays(Number(event.target.value))} />
+              </label>
+            </section>
+            <section className={styles.card}>
+              <fieldset className={styles.question}>
+                <legend className={styles.questionTitle}>Avez-vous déjà un devis de transport (avion ou train) ?</legend>
+                <TransportQuoteFields inFieldset name="group-transport" destination={groupDestination} quote={groupTransportQuote} price={groupTransportPrice} onQuote={setGroupTransportQuote} onPrice={setGroupTransportPrice} />
+              </fieldset>
+            </section>
+            <section className={styles.card}>
+              <div className={styles.stack}>
+                {rows.map((row) => (
+                  <GroupRowEditor key={row.key} row={row} canRemove={rows.length > 1} onChange={(next) => setRows(rows.map((item) => item.key === row.key ? next : item))} onRemove={() => setRows(rows.filter((item) => item.key !== row.key))} />
+                ))}
+              </div>
+              <div className={styles.actions}>
+                <button type="button" className={styles.ghost} onClick={() => { const key = String(nextRow.current++); setRows([...rows, blankRow(key)]); }}>Ajouter un OPCO</button>
+              </div>
+            </section>
+            <section className={styles.card}>
+              <ReferentChoice choice={referentChoice} companions={companions} onChoice={setReferentChoice} onCompanions={setCompanions} />
+            </section>
+            {group ? (
+              <section className={styles.card} aria-label={group.title}>
+                <GroupResult group={group} />
+              </section>
+            ) : (
+              <p className={styles.hint}>Choisis la destination, une durée entre {PUBLIC_MIN_DAYS} et {PUBLIC_MAX_DAYS} jours, le transport, puis complète chaque ligne.</p>
+            )}
+          </div>
         )}
       </div>
     </div>
   );
 }
 
-function TransportQuoteFields({ destination, quote, price, onQuote, onPrice }: {
+function TransportQuoteFields({ name, labelId, inFieldset = false, destination, quote, price, onQuote, onPrice }: {
+  name: string;
+  labelId?: string;
+  inFieldset?: boolean;
   destination: string;
   quote: TransportQuote;
   price: string;
@@ -323,20 +340,30 @@ function TransportQuoteFields({ destination, quote, price, onQuote, onPrice }: {
   const average = catalogueTransport(destination);
   return (
     <>
-      <div className={styles.choices} role="radiogroup" aria-label="Avez-vous déjà un devis de transport (avion ou train) ?">
-        <button type="button" role="radio" aria-checked={quote === "yes"} className={`${styles.choice}${quote === "yes" ? ` ${styles.choiceOn}` : ""}`} onClick={() => onQuote("yes")}>Oui</button>
-        <button type="button" role="radio" aria-checked={quote === "no"} className={`${styles.choice}${quote === "no" ? ` ${styles.choiceOn}` : ""}`} onClick={() => onQuote("no")}>Non</button>
-      </div>
-      {quote === "yes" && (
-        <label className={styles.field}>Prix aller-retour par personne
-          <input type="number" min={1} inputMode="numeric" value={price} onChange={(event) => onPrice(event.target.value)} />
+      <div className={styles.toggle} role={inFieldset ? undefined : "radiogroup"} aria-labelledby={inFieldset ? undefined : labelId}>
+        <label>
+          <input type="radio" name={name} value="yes" checked={quote === "yes"} onChange={() => onQuote("yes")} />
+          Oui
         </label>
-      )}
-      {quote === "no" && average !== null && (
-        <p className={styles.hint}>Tarif moyen estimé, d’après nos informations : {euro(average)} par personne, au départ de Paris.</p>
-      )}
-      {quote === "no" && average === null && (
-        <p className={styles.hint}>Choisis d’abord la destination. Le tarif moyen estimé, d’après nos informations, dépend de la ville.</p>
+        <label>
+          <input type="radio" name={name} value="no" checked={quote === "no"} onChange={() => onQuote("no")} />
+          Non
+        </label>
+      </div>
+      {quote !== "" && (
+        <div className={styles.answer}>
+          {quote === "yes" && (
+            <label className={styles.field}>Prix aller-retour par personne
+              <input type="number" min={1} inputMode="numeric" value={price} onChange={(event) => onPrice(event.target.value)} />
+            </label>
+          )}
+          {quote === "no" && average !== null && (
+            <p className={styles.hint}>Tarif moyen estimé, d’après nos informations : {euro(average)} par personne, au départ de Paris.</p>
+          )}
+          {quote === "no" && average === null && (
+            <p className={styles.hint}>Choisis d’abord la destination. Le tarif moyen estimé, d’après nos informations, dépend de la ville.</p>
+          )}
+        </div>
       )}
     </>
   );
@@ -366,30 +393,34 @@ function ReferentChoice({ choice, companions, onChoice, onCompanions }: {
     <fieldset className={styles.question}>
       <legend className={styles.questionTitle}>{CFA_MOBILITY_QUESTION}</legend>
       <p className={styles.lead}>{CFA_MOBILITY_NOTE}</p>
-      <div className={styles.choices} role="radiogroup" aria-label={CFA_MOBILITY_QUESTION}>
+      <div className={styles.choices}>
         {GROUP_REFERENT_CHOICES.map((option) => (
-          <button type="button" key={option.id} role="radio" aria-checked={choice === option.id} className={`${styles.choice}${choice === option.id ? ` ${styles.choiceOn}` : ""}`} onClick={() => onChoice(option.id)}>
-            {option.label}
-          </button>
+          <div key={option.id}>
+            <label className={styles.radio}>
+              <input type="radio" name="cfa-budget" value={option.id} checked={choice === option.id} onChange={() => onChoice(option.id)} />
+              <span className={styles.dot} aria-hidden="true" />
+              <span>{option.label}</span>
+            </label>
+            {option.id === "companions" && choice === "companions" && (
+              <div className={styles.companion}>
+                <p className={styles.hint}>Nombre d’accompagnateurs. Le coût de chacun reprend le prix indicatif du séjour, pour la destination et la durée choisies.</p>
+                <div className={styles.stepper} role="group" aria-label="Nombre d’accompagnateurs">
+                  <button type="button" aria-label="Moins d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, -1))}>−</button>
+                  <input
+                    aria-label="Nombre d’accompagnateurs"
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    value={companions}
+                    onChange={(event) => onCompanions(stepCompanionCount(Number(event.target.value), 0))}
+                  />
+                  <button type="button" aria-label="Plus d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, 1))}>+</button>
+                </div>
+              </div>
+            )}
+          </div>
         ))}
       </div>
-      {choice === "companions" && (
-        <div className={styles.companion}>
-          <p className={styles.hint}>Nombre d’accompagnateurs. Le coût de chacun reprend le prix indicatif du séjour, pour la destination et la durée choisies.</p>
-          <div className={styles.stepper} role="group" aria-label="Nombre d’accompagnateurs">
-            <button type="button" aria-label="Moins d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, -1))}>−</button>
-            <input
-              aria-label="Nombre d’accompagnateurs"
-              type="number"
-              min={1}
-              inputMode="numeric"
-              value={companions}
-              onChange={(event) => onCompanions(stepCompanionCount(Number(event.target.value), 0))}
-            />
-            <button type="button" aria-label="Plus d’accompagnateurs" onClick={() => onCompanions(stepCompanionCount(companions, 1))}>+</button>
-          </div>
-        </div>
-      )}
     </fieldset>
   );
 }
@@ -460,7 +491,7 @@ function GroupResult({ group }: { group: GroupEstimate }) {
       {group.footnote && <p className={styles.footnote}>{group.footnote}</p>}
       <p className={styles.lead}>{group.text}</p>
       <TransportLine euros={group.transportPerPersonEuros} quoted={group.transportQuoted} />
-      <div className={`${styles.figures} ${styles.figuresGroup}`}>
+      <div className={styles.figures}>
         <div><span>Total du groupe</span><b>{euro(group.totalStayEuros)}</b></div>
         <div><span>Financement OPCO</span><b>{euro(group.totalFundingEuros)}</b></div>
         <div><span>{CFA_CONTRIBUTION_LABEL}</span><b>{euro(group.reinjectedEuros)}</b></div>
@@ -483,6 +514,7 @@ function GroupResult({ group }: { group: GroupEstimate }) {
         {group.unusedReferentEuros > 0 && <p>{euro(group.unusedReferentEuros)} du budget mobilité mobilisé restent au-delà du reste à charge du groupe.</p>}
       </div>
       <p className={styles.referentNote}>{CFA_MOBILITY_NOTE}</p>
+      <div className={styles.tableWrap}>
       <table className={styles.table}>
         <thead>
           <tr><th>OPCO</th><th>Apprentis</th><th>Aide par personne</th><th>Total</th><th>Reste par personne</th></tr>
@@ -490,15 +522,16 @@ function GroupResult({ group }: { group: GroupEstimate }) {
         <tbody>
           {group.lines.map((line, index) => (
             <tr key={`${line.label}-${index}`}>
-              <td>{line.label}<span className={styles.hint}>Forfait référent {euro(line.referentPerPersonEuros)}{line.referentToConfirm ? ", à vérifier" : ""}</span></td>
-              <td>{line.count}</td>
-              <td>{euro(line.fundingPerPersonEuros)}</td>
-              <td>{euro(line.fundingTotalEuros)}</td>
-              <td>{euro(line.remainderPerPersonEuros)}</td>
+              <td><span className={styles.cellLabel}>OPCO</span>{line.label}<span className={styles.hint}>Forfait référent {euro(line.referentPerPersonEuros)}{line.referentToConfirm ? ", à vérifier" : ""}</span></td>
+              <td><span className={styles.cellLabel}>Apprentis</span>{line.count}</td>
+              <td><span className={styles.cellLabel}>Aide par personne</span>{euro(line.fundingPerPersonEuros)}</td>
+              <td><span className={styles.cellLabel}>Total</span>{euro(line.fundingTotalEuros)}</td>
+              <td><span className={styles.cellLabel}>Reste par personne</span>{euro(line.remainderPerPersonEuros)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
       {group.referentCautions.length > 0 && (
         <ul className={styles.cautions}>
           {group.referentCautions.map((caution) => <li key={caution}>{caution}</li>)}
@@ -577,7 +610,7 @@ function LeadForm({ summary, profil, destination, taille, onBack }: { summary: s
   if (sent) return <p className={styles.success}>C’est enregistré. AMI Panorama revient vers toi pour la suite du dossier.</p>;
 
   return (
-    <form onSubmit={submitLead}>
+    <form className={styles.form} onSubmit={submitLead}>
       <div className={styles.grid}>
         <label className={styles.field}>Prénom *<input value={contact.prenom} onChange={(event) => setContact({ ...contact, prenom: event.target.value })} autoComplete="given-name" /></label>
         <label className={styles.field}>Nom *<input value={contact.nom} onChange={(event) => setContact({ ...contact, nom: event.target.value })} autoComplete="family-name" /></label>
