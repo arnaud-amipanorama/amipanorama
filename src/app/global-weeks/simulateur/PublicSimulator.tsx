@@ -15,6 +15,9 @@ import {
   SIMULATOR_INTRO,
   contractDateChoices,
   contractStatusChoices,
+  CFA_CONTRIBUTION_LABEL,
+  CFA_MOBILITY_NOTE,
+  CFA_MOBILITY_QUESTION,
   GROUP_REFERENT_CHOICES,
   estimateGroupMobility,
   estimatePublicMobility,
@@ -361,9 +364,9 @@ function ReferentChoice({ choice, companions, onChoice, onCompanions }: {
 }) {
   return (
     <fieldset className={styles.question}>
-      <legend className={styles.questionTitle}>Que faites-vous des frais de référent mobilité ?</legend>
-      <p className={styles.lead}>D’après nos informations, l’OPCO verse à l’établissement un forfait de référent mobilité par apprenti. Ce montant est distinct de l’aide de l’apprenti et financé selon le forfait de l’OPCO.</p>
-      <div className={styles.choices} role="radiogroup" aria-label="Usage des frais de référent mobilité">
+      <legend className={styles.questionTitle}>{CFA_MOBILITY_QUESTION}</legend>
+      <p className={styles.lead}>{CFA_MOBILITY_NOTE}</p>
+      <div className={styles.choices} role="radiogroup" aria-label={CFA_MOBILITY_QUESTION}>
         {GROUP_REFERENT_CHOICES.map((option) => (
           <button type="button" key={option.id} role="radio" aria-checked={choice === option.id} className={`${styles.choice}${choice === option.id ? ` ${styles.choiceOn}` : ""}`} onClick={() => onChoice(option.id)}>
             {option.label}
@@ -460,26 +463,26 @@ function GroupResult({ group }: { group: GroupEstimate }) {
       <div className={`${styles.figures} ${styles.figuresGroup}`}>
         <div><span>Total du groupe</span><b>{euro(group.totalStayEuros)}</b></div>
         <div><span>Financement OPCO</span><b>{euro(group.totalFundingEuros)}</b></div>
-        <div><span>Frais de référent réinjectés</span><b>{euro(group.reinjectedEuros)}</b></div>
+        <div><span>{CFA_CONTRIBUTION_LABEL}</span><b>{euro(group.reinjectedEuros)}</b></div>
         <div><span>Reste à charge du groupe</span><b>{euro(group.totalRemainderEuros)}</b></div>
         <div><span>Reste moyen par apprenti</span><b>environ {euro(group.averageRemainderEuros)}</b></div>
       </div>
       <div className={styles.breakdown}>
-        <p>Total des frais de référent : <b>{euro(group.referentFeesTotalEuros)}</b>.</p>
+        <p>Forfait référent mobilité : <b>{euro(group.referentFeesTotalEuros)}</b>, d’après nos informations.</p>
         {group.referentChoice === "companions" && (
           <>
             <p>Coût des accompagnateurs : <b>{group.companions} × {euro(group.companionCostPerPersonEuros)}</b>, soit <b>{euro(group.companionCostTotalEuros)}</b>.</p>
-            <p>Accompagnateurs couverts : <b>{euro(group.companionsCoveredEuros)}</b>.</p>
-            <p>Montant réinjecté : <b>{euro(group.reinjectedEuros)}</b>.</p>
+            <p>Accompagnateurs couverts par le budget mobilité : <b>{euro(group.companionsCoveredEuros)}</b>.</p>
+            <p>{CFA_CONTRIBUTION_LABEL} : <b>{euro(group.reinjectedEuros)}</b>.</p>
             {group.remainingCompanionEuros > 0 && (
-              <p>Les frais de référent ne couvrent pas tous les accompagnateurs. Coût d’accompagnateur restant : <b>{euro(group.remainingCompanionEuros)}</b>.</p>
+              <p>Le budget mobilité mobilisé ne couvre pas tous les accompagnateurs. Coût d’accompagnateur restant : <b>{euro(group.remainingCompanionEuros)}</b>.</p>
             )}
           </>
         )}
-        {group.referentChoice === "keep" && <p>Ces frais restent en interne. Rien n’est réinjecté dans le séjour.</p>}
-        {group.unusedReferentEuros > 0 && <p>{euro(group.unusedReferentEuros)} de frais de référent dépassent le reste à charge du groupe et restent en sus.</p>}
+        {group.referentChoice === "keep" && <p>Le CFA ne mobilise pas de budget mobilité dans cette estimation.</p>}
+        {group.unusedReferentEuros > 0 && <p>{euro(group.unusedReferentEuros)} du budget mobilité mobilisé restent au-delà du reste à charge du groupe.</p>}
       </div>
-      <p className={styles.referentNote}>Le financement et les frais de référent sont indiqués d’après nos informations, financés selon le forfait de l’OPCO.</p>
+      <p className={styles.referentNote}>{CFA_MOBILITY_NOTE}</p>
       <table className={styles.table}>
         <thead>
           <tr><th>OPCO</th><th>Apprentis</th><th>Aide par personne</th><th>Total</th><th>Reste par personne</th></tr>
@@ -501,7 +504,6 @@ function GroupResult({ group }: { group: GroupEstimate }) {
           {group.referentCautions.map((caution) => <li key={caution}>{caution}</li>)}
         </ul>
       )}
-      <p className={styles.referentNote}>{group.referentNote}</p>
       <LeadForm summary={groupSummary(group)} profil="Groupe" destination={group.destination} taille={String(group.apprentices)} />
     </div>
   );

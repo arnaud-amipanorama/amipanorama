@@ -4,6 +4,7 @@ import { defaultEligibleCosts } from "@/lib/simulator/guided-config";
 import { OPCO_BY_ID } from "@/lib/simulator/opco-config";
 import type { OpcoConfig } from "@/lib/simulator/types";
 import {
+  CFA_MOBILITY_NOTE,
   GROUP_REFERENT_CHOICES,
   applyReferentPolicy,
   describePublicReferent,
@@ -107,10 +108,13 @@ describe("frais de référent du groupe", () => {
       describePublicReferent({ opcoId: "atlas", days: 8, destination: "Séville", contractDate: "before_april_2026" }).caution,
     ].join(" ");
     expect(copy).not.toMatch(banned);
+    expect(copy).not.toMatch(/réinject|réinvest/i);
+    expect(CFA_MOBILITY_NOTE).toContain("Le CFA reste libre de l’usage de son budget");
+    expect(CFA_MOBILITY_NOTE).not.toMatch(/réinject|réinvest/i);
     expect(copy.toLowerCase()).not.toContain("chambre");
   });
 
-  it("réinjecte tout le forfait : 19 apprentis, total 9 500, financement 3 000, réinjecté 3 500, reste 3 000", () => {
+  it("mobilise tout le budget : 19 apprentis, total 9 500, financement 3 000, contribution 3 500, reste 3 000", () => {
     const nights = 1;
     const eligible = defaultEligibleCosts(nights);
     const simulation = computeSimulation({
@@ -188,7 +192,7 @@ describe("frais de référent du groupe", () => {
     expect(kept.remainingCompanionEuros).toBe(0);
   });
 
-  it("déduit les accompagnateurs du forfait et réinjecte seulement le solde", () => {
+  it("déduit les accompagnateurs du budget mobilité et ne contribue que le solde", () => {
     const covered = applyReferentPolicy({
       stayPerPersonEuros: 500,
       apprentices: 19,
@@ -248,15 +252,18 @@ describe("frais de référent du groupe", () => {
     expect(kept.lines[3].fundingPerPersonEuros).toBeGreaterThan(0);
     expect(kept.lines[3].referentToConfirm).toBe(true);
     expect(kept.totalRemainderEuros).toBe(kept.lines.reduce((sum, line) => sum + line.remainderTotalEuros, 0));
-    expect(kept.text).not.toContain("réinject");
+    expect(kept.text).not.toMatch(/réinject|réinvest/i);
+    expect(kept.referentChoiceLabel).toBe("Non");
     expect(`${kept.title} ${kept.text}`).not.toMatch(banned);
 
     const all = estimateGroupMobility({ destination: "Séville", days: 8, lines, referentChoice: "reinvest" });
     expect(all.reinjectedEuros).toBe(Math.min(3500, kept.totalRemainderEuros));
     expect(all.totalRemainderEuros).toBe(kept.totalRemainderEuros - all.reinjectedEuros);
     expect(Math.round(all.averageRemainderEuros)).toBe(Math.round(all.totalRemainderEuros / 19));
-    expect(all.text).toContain("réinject");
+    expect(all.text).toContain("contribution du CFA (budget mobilité)");
+    expect(all.referentChoiceLabel).toBe("Oui, pour réduire le reste à charge des apprentis");
     expect(`${all.title} ${all.text} ${all.referentNote}`).not.toMatch(banned);
+    expect(`${all.title} ${all.text} ${all.referentNote}`).not.toMatch(/réinject|réinvest/i);
 
     const companions = estimateGroupMobility({
       destination: "Séville",
@@ -285,7 +292,7 @@ describe("frais de référent du groupe", () => {
     });
     expect(solo.fundingEuros).toBe(1500);
     expect(solo.remainderEuros).toBe(209);
-    expect(estimateSummary(solo)).not.toContain("réinject");
-    expect(estimateSummary(solo)).not.toContain("Frais de référent réinjectés");
+    expect(estimateSummary(solo)).not.toMatch(/réinject|réinvest/i);
+    expect(estimateSummary(solo)).not.toContain("Contribution du CFA");
   });
 });

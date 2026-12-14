@@ -1,5 +1,6 @@
 import { fundingExamplePhrase, fundingWatchNote } from "@/data/globalWeeks";
 import {
+  CFA_MOBILITY_NOTE,
   GROUP_REFERENT_CHOICES,
   applyReferentPolicy,
   describePublicReferent,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/simulator/guided";
 
 export type { GroupReferentChoice } from "@/lib/global-weeks/group-referent";
-export { GROUP_REFERENT_CHOICES, stepCompanionCount } from "@/lib/global-weeks/group-referent";
+export { CFA_CONTRIBUTION_LABEL, CFA_MOBILITY_NOTE, CFA_MOBILITY_QUESTION, GROUP_REFERENT_CHOICES, stepCompanionCount } from "@/lib/global-weeks/group-referent";
 
 export const PUBLIC_DURATION_DAYS = [7, 8, 14, 15, 21, 30] as const;
 export const DEFAULT_PUBLIC_DURATION_DAYS = 8;
@@ -433,12 +434,12 @@ export function estimateGroupMobility(input: {
   });
   const heading = groupHeading(fundedTitle(apprentices ? totalFundingEuros / apprentices : 0, stayPerPersonEuros), apprentices);
   const keptText = `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, l’aide personnelle estimée est d’environ ${euros(totalFundingEuros)} au total, et le reste à charge d’environ ${euros(remainderBeforeEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
-  const reinjectedText = `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, le financement OPCO est d’environ ${euros(totalFundingEuros)}, les frais de référent réinjectés d’environ ${euros(policy.reinjectedEuros)}, et le reste à charge d’environ ${euros(policy.remainderEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
+  const contributionText = `D’après nos informations, pour ${apprentices} apprenti${apprentices > 1 ? "s" : ""} à ${input.destination}, le financement OPCO est d’environ ${euros(totalFundingEuros)}, la contribution du CFA (budget mobilité) est d’environ ${euros(policy.reinjectedEuros)}, et le reste à charge d’environ ${euros(policy.remainderEuros)}. AMI Panorama monte le dossier avec l’établissement.`;
   const text = apprentices === 0
     ? "Ajoute au moins un apprenti pour voir l’estimation."
     : choice === "keep"
       ? keptText
-      : reinjectedText;
+      : contributionText;
   const referentCautions = [...new Set(lines.map((line) => line.referentCaution).filter((caution): caution is string => Boolean(caution)))];
 
   return {
@@ -452,9 +453,7 @@ export function estimateGroupMobility(input: {
     transportQuoted: sample.transportQuoted,
     totalRemainderEuros: policy.remainderEuros,
     lines,
-    referentNote: choice === "keep"
-      ? REFERENT_MOBILITY_NOTE
-      : "D’après nos informations, les frais de référent mobilité retenus ici sont financés selon le forfait de l’OPCO. Le montant réinjecté vient réduire le reste à charge du groupe.",
+    referentNote: CFA_MOBILITY_NOTE,
     title: heading.title,
     footnote: heading.footnote,
     text,
@@ -506,9 +505,9 @@ export function groupSummary(group: GroupEstimate): string {
     `Apprentis : ${group.apprentices}`,
     ...group.lines.map((line) => `${line.label} × ${line.count} : ${line.fundingPerPersonEuros} € par personne, ${line.fundingTotalEuros} € au total, reste ${line.remainderPerPersonEuros} € par personne, forfait référent ${line.referentPerPersonEuros} €`),
     `Aide personnelle totale : ${group.totalFundingEuros} €`,
-    `Choix des frais de référent : ${group.referentChoiceLabel}`,
-    `Frais de référent : ${group.referentFeesTotalEuros} €`,
-    `Frais de référent réinjectés : ${group.reinjectedEuros} €`,
+    `Choix du CFA : ${group.referentChoiceLabel}`,
+    `Forfait référent mobilité : ${group.referentFeesTotalEuros} €`,
+    `Contribution du CFA (budget mobilité) : ${group.reinjectedEuros} €`,
     `Accompagnateurs : ${group.companions}`,
     `Accompagnateurs couverts : ${group.companionsCoveredEuros} €`,
     `Coût d’accompagnateur restant : ${group.remainingCompanionEuros} €`,

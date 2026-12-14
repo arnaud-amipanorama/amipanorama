@@ -84,7 +84,7 @@ describe("simulateur public", () => {
     expect(estimateSummary(estimate)).not.toContain("500 €");
   });
 
-  it("estime un groupe sans réinjecter le budget référent dans le reste à charge", () => {
+  it("estime un groupe sans contribution du CFA dans le reste à charge", () => {
     const estimate = estimatePublicMobility({ ...base, mode: "groupe", status: "alternant", participants: 12 });
     expect(estimate.participants).toBe(12);
     expect(estimate.apprenticeEuros).toBe(1500);
@@ -277,7 +277,8 @@ describe("corrections de barème", () => {
     expect(group.totalFundingEuros).toBe(2478 + 360);
     expect(group.totalRemainderEuros).toBe(0 + 1239 + (1239 - 90) * 4);
     expect(group.totalFundingEuros).not.toBe(group.totalFundingEuros + 500 * 7);
-    expect(group.referentNote).toContain("500");
+    expect(group.referentNote).toContain("Le CFA reste libre de l’usage de son budget");
+    expect(`${group.title} ${group.text} ${group.referentNote}`).not.toMatch(/réinject|réinvest/i);
     expect(`${group.title} ${group.text}`).not.toMatch(banned);
     expect(group.lines[1].fundingPerPersonEuros).toBe(0);
   });

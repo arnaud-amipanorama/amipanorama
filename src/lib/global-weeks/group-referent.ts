@@ -5,15 +5,23 @@ import { DESTINATION_TARIFFS, LEGACY_OPCOS, OPCO_BY_ID } from "@/lib/simulator/o
 import type { OpcoConfig, RuleContext } from "@/lib/simulator/types";
 
 /**
- * Choix de l'établissement sur les frais de référent mobilité.
- * `keep` est le défaut : rien n'est réinjecté, le reste à charge du groupe ne change pas.
+ * Choix du CFA sur son propre budget mobilité.
+ * `keep` est le défaut : aucune contribution, le reste à charge du groupe ne change pas.
+ * Le forfait versé par l'OPCO n'est pas présenté comme affecté au séjour.
  */
 export type GroupReferentChoice = "reinvest" | "companions" | "keep";
 
+export const CFA_MOBILITY_QUESTION = "Le CFA souhaite-t-il mobiliser une partie de son budget mobilité ?";
+
+export const CFA_MOBILITY_NOTE =
+  "Le forfait référent mobilité versé par l’OPCO finance l’accompagnement de la mobilité par le CFA. Le CFA reste libre de l’usage de son budget, dans le respect des règles de son OPCO.";
+
+export const CFA_CONTRIBUTION_LABEL = "Contribution du CFA (budget mobilité)";
+
 export const GROUP_REFERENT_CHOICES: { id: GroupReferentChoice; label: string }[] = [
-  { id: "reinvest", label: "Oui, nous réinvestissons tous nos frais de référent dans le séjour" },
-  { id: "companions", label: "Nous en gardons une partie pour financer nos accompagnateurs" },
-  { id: "keep", label: "Non, nous gardons ces frais en interne" },
+  { id: "reinvest", label: "Oui, pour réduire le reste à charge des apprentis" },
+  { id: "companions", label: "Oui, en partie, pour financer nos accompagnateurs" },
+  { id: "keep", label: "Non" },
 ];
 
 export const MIN_GROUP_COMPANIONS = 1;
@@ -49,12 +57,12 @@ export type ReferentPolicyResult = {
 };
 
 /**
- * Réinjection des frais de référent.
- * Option 1 : tout le forfait vient réduire le reste à charge.
- * Option 2 : le prix du séjour de chaque accompagnateur est déduit du forfait,
- * puis le solde (plancher 0) est réinjecté.
- * Option 3 : rien n'est réinjecté.
- * Le montant réinjecté ne dépasse jamais le reste à charge.
+ * Contribution du CFA à partir de son budget mobilité.
+ * Option 1 : tout le budget estimé vient réduire le reste à charge.
+ * Option 2 : le prix du séjour de chaque accompagnateur est déduit de ce budget,
+ * puis le solde (plancher 0) réduit le reste à charge.
+ * Option 3 : aucune contribution.
+ * La contribution ne dépasse jamais le reste à charge.
  */
 export function applyReferentPolicy(input: ReferentPolicyInput): ReferentPolicyResult {
   const choice = input.choice;
