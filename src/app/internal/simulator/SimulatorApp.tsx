@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { OPCOS, OPCO_BY_ID, SIMULATION_OPCO_BY_ID, LEGACY_OPCOS, COST_DEFAULTS, DESTINATION_TARIFFS, DESTINATION_NAMES, programmeForDestination, OPCO_SECTORS, explainFunding } from "@/lib/simulator/opco-config";
+import { OPCOS, OPCO_BY_ID, SIMULATION_OPCO_BY_ID, LEGACY_OPCOS, COST_DEFAULTS, DESTINATION_TARIFFS, DESTINATION_NAMES, HALIFAX_MASTERCLASS_LABEL, destinationAddonAmount, programmeForDestination, OPCO_SECTORS, explainFunding } from "@/lib/simulator/opco-config";
 import {
   computeSimulation,
   baseTotals,
@@ -93,6 +93,7 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
   // Étape 3, paramètres avancés
   const [transport, setTransport] = useState(initial?.transport ?? DESTINATION_TARIFFS["Montréal"].billets);
   const [programme, setProgramme] = useState(initial?.programme ?? programmeForDestination("Montréal", 7));
+  const [halifaxMasterclass, setHalifaxMasterclass] = useState(initial?.halifaxMasterclass ?? false);
   const [eligibleAccommodation, setEligibleAccommodation] = useState(initial?.eligibleAccommodation ?? 7 * 6);
   const [eligibleMeals, setEligibleMeals] = useState(initial?.eligibleMeals ?? 8 * 2 * 3);
   const [eligibleOther, setEligibleOther] = useState(initial?.eligibleOther ?? 0);
@@ -131,6 +132,7 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
     setDestination(name);
     const t = DESTINATION_TARIFFS[name];
     if (t) { setProgramme(programmeForDestination(name, nights)); setTransport(t.billets); }
+    if (name !== "Montréal") setHalifaxMasterclass(false);
   };
 
   const updateNights = (value: number) => {
@@ -164,7 +166,9 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
 
       return [{ config, count }];
     });
-    const stay = { nights, programmeCost: programme, transportCost: transport, accommodationCost: eligibleAccommodation, mealsCost: eligibleMeals, otherMobilityCost: eligibleOther };
+    const participants = rowsConfig.reduce((sum, row) => sum + row.count, 0);
+    const masterclass = destinationAddonAmount(destination, halifaxMasterclass, participants);
+    const stay = { nights, programmeCost: programme + (masterclass?.amount ?? 0), transportCost: transport, accommodationCost: eligibleAccommodation, mealsCost: eligibleMeals, otherMobilityCost: eligibleOther };
     const destinationZone = DESTINATION_TARIFFS[destination]?.zone ?? "international";
     // AKTO appelle cette zone « euro » dans son barème officiel alors que le
     // catalogue des destinations utilise « europe ». On normalise ici pour ne
@@ -202,6 +206,7 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
     keptPerAccompagnant,
     accompagnants,
     targetRac,
+    halifaxMasterclass,
   ]);
 
   const totalAlternants = result.totalStudents;
@@ -233,7 +238,7 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
   const removeRow = (id: string) => setRows((rs) => rs.filter((r) => r.id !== id));
   const setCount = (id: string, count: number) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, count: Math.max(0, count) } : r)));
 
-  const snapshot: AdvancedSnapshot = { destination, nights, accompagnants, rows, transport, programme, eligibleAccommodation, eligibleMeals, eligibleOther, mode, keptPerAccompagnant, atlasContractMode, atlasBeforeApril2026, aktoContractMode, aktoTrainingLevel, afdasTrainingLevel, epContractMode, opcoMobilitesBefore2026, targetRac };
+  const snapshot: AdvancedSnapshot = { destination, nights, accompagnants, rows, transport, programme, eligibleAccommodation, eligibleMeals, eligibleOther, mode, keptPerAccompagnant, atlasContractMode, atlasBeforeApril2026, aktoContractMode, aktoTrainingLevel, afdasTrainingLevel, epContractMode, opcoMobilitesBefore2026, targetRac, halifaxMasterclass: halifaxMasterclass && destination === "Montréal" };
   // État à l'ouverture, pour savoir si quelque chose a été modifié depuis.
   const [openedWith] = useState(() => JSON.stringify(snapshot));
   const changeSimulator = () => onChangeSimulator?.(snapshot, { ecole, referent, email, dateSouhaitee }, JSON.stringify(snapshot) !== openedWith);
@@ -249,6 +254,7 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
       nights,
       companions: accompagnants,
       programme,
+      addon: destinationAddonAmount(destination, halifaxMasterclass, result.totalStudents) ?? undefined,
       transport,
       destinationZone,
       aktoContractMode,
@@ -359,6 +365,15 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div data-sim-tour="group"><Step n={1} title="Le groupe">
               <Field label="Destination" hint="prix auto"><Select value={destination} onChange={selectDestination} options={DESTINATION_NAMES} /></Field>
+              {destination === "Montréal" && (
+                <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 12, cursor: "pointer", color: T.text, fontSize: 13, lineHeight: 1.45 }}>
+                  <input type="checkbox" checked={halifaxMasterclass} onChange={(e) => setHalifaxMasterclass(e.target.checked)} style={{ marginTop: 3 }} />
+                  <span>
+                    <span style={{ fontWeight: 600 }}>{HALIFAX_MASTERCLASS_LABEL}</span>
+                    <span style={{ display: "block", color: T.muted, fontSize: 12, marginTop: 2 }}>Option. {eur(destinationAddonAmount("Montréal", true, Math.max(result.totalStudents, 1))?.amount ?? 20)} par participant : 20 € jusqu’à 25 participants, 15 € au-delà.</span>
+                  </span>
+                </label>
+              )}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <Field label="Durée (nuitées)" hint={`${nights + 1} jours`}><Stepper value={nights} onChange={updateNights} min={1} /></Field>
                 <Field label="Accompagnants"><Stepper value={accompagnants} onChange={setAccompagnants} min={0} /></Field>

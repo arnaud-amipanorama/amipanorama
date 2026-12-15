@@ -19,7 +19,7 @@ async function writeSample(name: string, data: ReturnType<typeof tunonMontrealSa
 }
 
 async function main() {
-  await writeSample("tunon-montreal.pdf", tunonMontrealSample());
+  await writeSample("tunon-montreal.pdf", tunonMontrealSample({ masterclass: true }));
   await writeSample("tunon-seville.pdf", tunonSevilleSample());
 }
 

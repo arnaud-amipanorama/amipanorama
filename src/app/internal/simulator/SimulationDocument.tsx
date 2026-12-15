@@ -38,9 +38,11 @@ export interface SimulationData {
     transportPerParticipant?: number;
     /** true si le transport vient d'un devis, pas du tarif groupe. */
     transportQuoted?: boolean;
-    /** Programme AMI par participant, hors transport. */
+    /** Programme AMI par participant, hors transport et hors option. */
     programmePerParticipant?: number;
     programmeConfirmed?: boolean;
+    /** Option ajoutée au programme, par participant. */
+    addon?: { label: string; amount: number };
   };
   kpis: {
     racAvg: number;
@@ -178,6 +180,7 @@ function Footer() {
 
 function StayCostBreakdown({
   programme,
+  addon,
   transport,
   perParticipant,
   students,
@@ -185,6 +188,7 @@ function StayCostBreakdown({
   quoted,
 }: {
   programme?: number;
+  addon?: { label: string; amount: number };
   transport?: number;
   perParticipant: number;
   students: number;
@@ -195,6 +199,7 @@ function StayCostBreakdown({
   const rows: { label: string; value: string; strong?: boolean }[] = known
     ? [
         { label: "Prix du programme AMI Panorama", value: eur(programme) },
+        ...(addon && addon.amount > 0 ? [{ label: `+ Option ${addon.label}`, value: eur(addon.amount) }] : []),
         { label: `+ ${flightCostLabel(quoted)}`, value: eur(transport) },
         { label: "= Coût par participant", value: eur(perParticipant), strong: true },
         { label: `× ${students} participant${students > 1 ? "s" : ""} = coût brut du groupe`, value: eur(gross), strong: true },
@@ -282,6 +287,7 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
     transportQuoted: meta.transportQuoted,
     programmePerParticipant: meta.programmePerParticipant,
     programmeConfirmed: meta.programmeConfirmed,
+    addon: meta.addon,
     dateSouhaitee: meta.dateSouhaitee,
     extra: data.assumptions,
   });
@@ -362,6 +368,7 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
         </View>
         <StayCostBreakdown
           programme={meta.programmePerParticipant}
+          addon={meta.addon}
           transport={meta.transportPerParticipant}
           perParticipant={kpis.coutParEtudiant}
           students={meta.students}
@@ -460,6 +467,7 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
         <Text style={s.h2}>Décomposition du coût</Text>
         <StayCostBreakdown
           programme={meta.programmePerParticipant}
+          addon={meta.addon}
           transport={meta.transportPerParticipant}
           perParticipant={kpis.coutParEtudiant}
           students={meta.students}

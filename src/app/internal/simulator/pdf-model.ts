@@ -12,7 +12,10 @@ export interface SimulationPdfInput {
   generatedAt: string;
   nights: number;
   companions?: number;
+  /** Prix du programme hors option. */
   programme: number;
+  /** Option ajoutée au programme, déjà comprise dans le résultat du moteur. */
+  addon?: { label: string; amount: number };
   transport: number;
   transportQuoted?: boolean;
   programmeConfirmed?: boolean;
@@ -56,6 +59,7 @@ export function buildSimulationPdfData(input: SimulationPdfInput): SimulationDat
       transportQuoted: input.transportQuoted ?? false,
       programmePerParticipant: input.programme,
       programmeConfirmed: input.programmeConfirmed ?? false,
+      addon: input.addon,
     },
     kpis: {
       racAvg: result.racAvg,

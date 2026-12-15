@@ -22,8 +22,9 @@ export function buildGuidedPdfData(outcome: GuidedOutcome, contact: GuidedContac
       companions: outcome.companions,
       transportPerParticipant: outcome.transport.value,
       transportQuoted: outcome.transport.source === "quote",
-      programmePerParticipant: outcome.programme.value,
+      programmePerParticipant: outcome.programme.value - (outcome.masterclass?.amount ?? 0),
       programmeConfirmed: outcome.programme.source === "override",
+      addon: outcome.masterclass ?? undefined,
     },
     kpis: {
       racAvg: result.racAvg,

@@ -149,6 +149,7 @@ export function buildDisplayedHypotheses(input: {
   transportQuoted?: boolean;
   programmePerParticipant?: number;
   programmeConfirmed?: boolean;
+  addon?: { label: string; amount: number };
   dateSouhaitee: string;
   extra?: PdfAssumptionLine[];
 }): PdfAssumptionLine[] {
@@ -179,6 +180,14 @@ export function buildDisplayedHypotheses(input: {
       value: `${euros(input.programmePerParticipant)} par participant`,
       detail: input.programmeConfirmed ? "Montant que vous avez saisi." : "Tarif indicatif pour cette durée. Le prix définitif dépend de la période, du nombre de participants et des prestations.",
       toConfirm: !input.programmeConfirmed,
+    });
+  }
+  if (input.addon && input.addon.amount > 0) {
+    lines.push({
+      label: "Option",
+      value: `${euros(input.addon.amount)} par participant`,
+      detail: input.addon.label,
+      toConfirm: false,
     });
   }
   const quoted = input.transportQuoted === true;

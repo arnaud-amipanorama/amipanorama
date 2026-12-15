@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tunonMontrealSample, tunonSevilleSample } from "@/app/internal/simulator/sample-scenarios";
-import { OPCO_BY_ID } from "./opco-config";
+import { HALIFAX_MASTERCLASS_LABEL, destinationAddonAmount, OPCO_BY_ID } from "./opco-config";
 import {
   accentMonths,
   buildDisplayedHypotheses,
@@ -123,5 +123,29 @@ describe("échantillons Tunon, valeurs du moteur inchangées", () => {
     expect(data.kpis.racAvg).toBe(0);
     expect(data.kpis.confidence.label).toBe("Confiance élevée");
     expect(data.meta.dateSouhaitee).toBe("mars 2027");
+  });
+
+  it("ajoute la masterclass Halifax au programme, pas au montant OPCO au réel", () => {
+    expect(destinationAddonAmount("Montréal", false, 16)).toBeNull();
+    expect(destinationAddonAmount("Séville", true, 30)).toBeNull();
+    expect(destinationAddonAmount("Montréal", true, 16)?.amount).toBe(20);
+    expect(destinationAddonAmount("Montréal", true, 25)?.amount).toBe(20);
+    expect(destinationAddonAmount("Montréal", true, 26)?.amount).toBe(15);
+    expect(HALIFAX_MASTERCLASS_LABEL).toBe("Masterclass de négociation Halifax Consulting (certificat Halifax, à valoriser sur LinkedIn)");
+    expect(HALIFAX_MASTERCLASS_LABEL).not.toMatch(/diplôme/i);
+    const data = tunonMontrealSample({ masterclass: true });
+    expect(data.meta.programmePerParticipant).toBe(1059);
+    expect(data.meta.addon).toEqual({ label: HALIFAX_MASTERCLASS_LABEL, amount: 20 });
+    expect(data.kpis.coutParEtudiant).toBe(1079 + 650);
+    expect(data.kpis.coutBrut).toBe(16 * (1079 + 650));
+    expect(data.kpis.apprentiTotal).toBe(22740);
+    expect(data.opco.find((row) => row.id === "opco_mobilites")?.apprenti).toBe(740);
+    expect(data.opco.find((row) => row.id === "akto")?.apprenti).toBe(1500);
+    expect(data.opco.find((row) => row.id === "ep")?.apprenti).toBe(1000);
+    expect(data.kpis.referentTotal).toBe(8000);
+    expect(data.kpis.montantConserve).toBe(1750);
+    expect(data.kpis.reinjected).toBe(4924);
+    expect(data.kpis.referentTotal - data.kpis.reinjected - data.kpis.montantConserve).toBe(1326);
+    expect(data.kpis.racAvg).toBe(0);
   });
 });

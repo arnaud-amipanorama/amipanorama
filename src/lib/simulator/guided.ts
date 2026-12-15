@@ -15,6 +15,7 @@ import {
   OPCO_SECTORS,
   SIMULATION_OPCO_BY_ID,
   explainFunding,
+  destinationAddonAmount,
   programmeForDestination,
 } from "./opco-config";
 import {
@@ -69,8 +70,10 @@ export interface GuidedAnswers {
   transportTotalTickets: number | null;
   /** Remplace le tarif moyen de la destination quand il n'y a pas de devis. */
   transportAverageOverride: number | null;
-  /** Remplace le coût programme estimé. */
+  /** Remplace le coût programme estimé, hors option. */
   programmeOverride: number | null;
+  /** Option Montréal. Ignorée pour toute autre destination. */
+  montrealMasterclass: boolean;
   /** Remplace COST_DEFAULTS.keptPerAccompagnant. */
   keptPerCompanionOverride: number | null;
   refinements: GuidedRefinements;
@@ -93,6 +96,7 @@ export const INITIAL_GUIDED_ANSWERS: GuidedAnswers = {
   transportTotalTickets: null,
   transportAverageOverride: null,
   programmeOverride: null,
+  montrealMasterclass: false,
   keptPerCompanionOverride: null,
   refinements: { ...DEFAULT_REFINEMENTS },
 };
@@ -230,10 +234,20 @@ export function averageTransport(answers: GuidedAnswers): ResolvedAmount {
   return { value: Math.round(mean(destination.basis.map((name) => DESTINATION_TARIFFS[name].billets))), source: "zoneMean" };
 }
 
-/** Coût du programme AMI par participant, pour la durée retenue. */
+/** Option Montréal retenue, ou null. Le prix dépend de la taille du groupe. */
+export function resolveMasterclass(answers: GuidedAnswers): { label: string; amount: number } | null {
+  if (!answers.montrealMasterclass) return null;
+  const destination = resolveDestination(answers);
+  if (!destination.known) return null;
+  return destinationAddonAmount(destination.label, true, answers.participants);
+}
+
+/** Coût du programme AMI par participant, pour la durée retenue, option comprise. */
 export function resolveProgramme(answers: GuidedAnswers): ResolvedAmount {
-  if (answers.programmeOverride !== null && answers.programmeOverride >= 0) return { value: Math.round(answers.programmeOverride), source: "override" };
-  return suggestedProgramme(answers);
+  const base = answers.programmeOverride !== null && answers.programmeOverride >= 0
+    ? { value: Math.round(answers.programmeOverride), source: "override" as const }
+    : suggestedProgramme(answers);
+  return { value: base.value + (resolveMasterclass(answers)?.amount ?? 0), source: base.source };
 }
 
 export function suggestedProgramme(answers: GuidedAnswers): ResolvedAmount {
@@ -432,6 +446,8 @@ export interface GuidedOutcome {
   smallGroup: boolean;
   transport: ResolvedAmount;
   programme: ResolvedAmount;
+  /** Option Montréal retenue, déjà comprise dans `programme`. */
+  masterclass: { label: string; amount: number } | null;
   keptPerCompanion: number;
   /** Budget réellement réservé à l'accompagnement (jamais plus que le budget référent total). */
   companionBudget: number;
@@ -672,6 +688,7 @@ export function buildGuidedOutcome(answers: GuidedAnswers, average: UnknownOpcoA
     durationAssumed,
     transport,
     programme,
+    masterclass: resolveMasterclass(answers),
     unknownParticipants,
     unknownAverage,
     companions,
@@ -724,6 +741,8 @@ export interface AdvancedSnapshot {
   epContractMode: ContractMode;
   opcoMobilitesBefore2026: number;
   targetRac: number;
+  /** Option Montréal. Le champ `programme` reste le prix hors option. */
+  halifaxMasterclass: boolean;
 }
 
 /**
@@ -744,7 +763,8 @@ export function guidedToAdvanced(answers: GuidedAnswers, previous?: AdvancedSnap
     accompagnants: effectiveCompanions(answers),
     rows: (answers.opcoKnowledge === "none" || answers.opcoKnowledge === null ? [] : answers.opcoRows).filter((row) => row.id in OPCO_BY_ID).map((row) => ({ id: row.id, count: Math.max(0, row.count) })),
     transport: resolveTransport(answers).value,
-    programme: resolveProgramme(answers).value,
+    programme: resolveProgramme(answers).value - (resolveMasterclass(answers)?.amount ?? 0),
+    halifaxMasterclass: resolveMasterclass(answers) !== null,
     eligibleAccommodation: sameNights && previous ? previous.eligibleAccommodation : eligible.accommodation,
     eligibleMeals: sameNights && previous ? previous.eligibleMeals : eligible.meals,
     eligibleOther: previous?.eligibleOther ?? eligible.other,
@@ -782,6 +802,7 @@ export function advancedToGuided(snapshot: AdvancedSnapshot, previous: GuidedAns
     opcoKnowledge: rows.length === 0 ? (previous.opcoKnowledge === null ? null : "none") : participants > known ? "partial" : "all",
     companions: snapshot.accompagnants === exported.accompagnants && previous.companions === null ? null : snapshot.accompagnants,
     keptPerCompanionOverride: snapshot.keptPerAccompagnant === COST_DEFAULTS.keptPerAccompagnant ? null : snapshot.keptPerAccompagnant,
+    montrealMasterclass: snapshot.halifaxMasterclass === true && snapshot.destination === "Montréal",
     refinements: {
       atlasContractMode: snapshot.atlasContractMode,
       atlasBeforeApril2026: snapshot.atlasBeforeApril2026,
@@ -858,6 +879,7 @@ export function reviveGuidedAnswers(raw: unknown): GuidedAnswers {
     transportTotalTickets: num(data.transportTotalTickets),
     transportAverageOverride: num(data.transportAverageOverride),
     programmeOverride: num(data.programmeOverride),
+    montrealMasterclass: data.montrealMasterclass === true,
     keptPerCompanionOverride: num(data.keptPerCompanionOverride),
     refinements: {
       atlasContractMode: oneOf(refinements.atlasContractMode, ["miseADisposition", "miseEnVeille"] as const) ?? DEFAULT_REFINEMENTS.atlasContractMode,

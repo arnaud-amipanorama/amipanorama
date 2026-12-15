@@ -1,6 +1,6 @@
 import { baseTotals, computeSimulation, resolveKeptTotal } from "@/lib/simulator/engine";
 import { defaultEligibleCosts } from "@/lib/simulator/guided-config";
-import { COST_DEFAULTS, DESTINATION_TARIFFS, OPCO_BY_ID, programmeForDestination } from "@/lib/simulator/opco-config";
+import { COST_DEFAULTS, DESTINATION_TARIFFS, OPCO_BY_ID, destinationAddonAmount, programmeForDestination } from "@/lib/simulator/opco-config";
 import type { OpcoConfig } from "@/lib/simulator/types";
 import { buildSimulationPdfData } from "./pdf-model";
 import type { SimulationData } from "./SimulationDocument";
@@ -12,13 +12,17 @@ function scenario(input: {
   days: number;
   dateSouhaitee: string;
   rows: { id: keyof typeof OPCO_BY_ID; count: number }[];
+  masterclass?: boolean;
 }): SimulationData {
   const nights = input.days - 1;
   const tariff = DESTINATION_TARIFFS[input.destination];
+  const participants = input.rows.reduce((sum, row) => sum + row.count, 0);
+  const programme = programmeForDestination(input.destination, nights);
+  const addon = destinationAddonAmount(input.destination, input.masterclass === true, participants);
   const eligible = defaultEligibleCosts(nights);
   const stay = {
     nights,
-    programmeCost: programmeForDestination(input.destination, nights),
+    programmeCost: programme + (addon?.amount ?? 0),
     transportCost: tariff.billets,
     accommodationCost: eligible.accommodation,
     mealsCost: eligible.meals,
@@ -48,7 +52,8 @@ function scenario(input: {
     generatedAt: "15 décembre 2026",
     nights,
     companions: 1,
-    programme: stay.programmeCost,
+    programme,
+    addon: addon ?? undefined,
     transport: stay.transportCost,
     destinationZone: tariff.zone,
     inEuropeanUnion: tariff.eu,
@@ -63,11 +68,12 @@ function scenario(input: {
 }
 
 /** Tunon Strasbourg, Montréal, 16 participants, 8 jours, 1 accompagnateur, février 2027. */
-export function tunonMontrealSample(): SimulationData {
+export function tunonMontrealSample(options: { masterclass?: boolean } = {}): SimulationData {
   return scenario({
     destination: "Montréal",
     days: 8,
     dateSouhaitee: "février 2027",
+    masterclass: options.masterclass,
     rows: [
       { id: "akto", count: 14 },
       { id: "ep", count: 1 },

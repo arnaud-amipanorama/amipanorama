@@ -212,7 +212,36 @@ export const SIMULATION_OPCO_BY_ID: Record<string, OpcoConfig> = {
 export const COST_DEFAULTS = { programmeBase: 989, programmePerExtraNight: 60, referenceNights: 7, transportDefault: 250, keptPerAccompagnant: 1750 };
 export function programmeCostForNights(nights: number): number { return COST_DEFAULTS.programmeBase + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }
 
-export type DestinationTariff = { programme: number; billets: number; zone: "europe" | "international"; /** True seulement dans l’Union européenne. Londres est en zone Europe du catalogue, mais hors UE. */ eu: boolean };
+/**
+ * Option ajoutée au prix du programme AMI, jamais aux dépenses éligibles OPCO.
+ * Le moteur met le programme dans le coût du séjour (programme + transport) et
+ * laisse les dépenses éligibles à transport + hébergement + repas + autres frais.
+ * Les forfaits (AKTO, OPCO EP, AFDAS, ATLAS, L’Opcommerce) ne lisent pas ce prix.
+ * Les remboursements au réel (OPCO Mobilités, OPCO 2i, Constructys, OCAPIAT,
+ * Uniformation, OPCO Santé) lisent les dépenses éligibles, donc pas cette option.
+ * Elle augmente seulement le coût du séjour et l’écart avant budget mobilité.
+ */
+export type DestinationAddon = {
+  id: string;
+  label: string;
+  /** Prix par participant jusqu'à `aboveCount` participants compris. */
+  amount: number;
+  /** Prix par participant au-delà de `aboveCount`. */
+  amountAbove: number;
+  aboveCount: number;
+};
+
+export const HALIFAX_MASTERCLASS_LABEL = "Masterclass de négociation Halifax Consulting (certificat Halifax, à valoriser sur LinkedIn)";
+
+export type DestinationTariff = {
+  programme: number;
+  billets: number;
+  zone: "europe" | "international";
+  /** True seulement dans l’Union européenne. Londres est en zone Europe du catalogue, mais hors UE. */
+  eu: boolean;
+  /** Option proposée pour cette destination seulement. Absente : pas d’option. */
+  addon?: DestinationAddon;
+};
 
 /**
  * `programme` est le séjour AMI (hébergement et programme), sans le billet.
@@ -239,7 +268,13 @@ export type DestinationTariff = { programme: number; billets: number; zone: "eur
  * - Milan, tarif de groupe estimé 200 €, comparable à Rome.
  */
 export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
-  "Montréal": { programme: 1059, billets: 650, zone: "international", eu: false },
+  "Montréal": {
+    programme: 1059,
+    billets: 650,
+    zone: "international",
+    eu: false,
+    addon: { id: "halifax-masterclass", label: HALIFAX_MASTERCLASS_LABEL, amount: 20, amountAbove: 15, aboveCount: 25 },
+  },
   "Séville": { programme: 989, billets: 250, zone: "europe", eu: true },
   "Londres": { programme: 1389, billets: 180, zone: "europe", eu: false },
   "Rome": { programme: 989, billets: 220, zone: "europe", eu: true },
@@ -253,6 +288,15 @@ export const DESTINATION_TARIFFS: Record<string, DestinationTariff> = {
 };
 export const DESTINATION_NAMES = Object.keys(DESTINATION_TARIFFS);
 export function programmeForDestination(name: string, nights: number): number { const base = DESTINATION_TARIFFS[name]?.programme ?? COST_DEFAULTS.programmeBase; return base + Math.max(0, nights - COST_DEFAULTS.referenceNights) * COST_DEFAULTS.programmePerExtraNight; }
+
+/** Prix de l’option de la destination, ou 0 si elle n’existe pas ou n’est pas retenue. */
+export function destinationAddonAmount(destination: string, enabled: boolean, participants: number): { label: string; amount: number } | null {
+  if (!enabled) return null;
+  const addon = DESTINATION_TARIFFS[destination]?.addon;
+  if (!addon) return null;
+  const amount = participants > addon.aboveCount ? addon.amountAbove : addon.amount;
+  return { label: addon.label, amount };
+}
 
 export const OPCO_SECTORS: Record<string, string> = {
   akto: "Services à forte intensité de main-d'œuvre (propreté, sécurité, restauration, intérim).", opco21: "Industrie (interindustriel).", atlas: "Assurance, banque, finance et conseil.", opcommerce: "Commerce et distribution.", ep: "Entreprises de proximité.", afdas: "Culture, médias, communication, loisirs et sport.", constructys: "Bâtiment et travaux publics.", ocapiat: "Agriculture, agroalimentaire et pêche.", opco_mobilites: "Transport, logistique, automobile et tourisme.", cnfpt: "Fonction publique territoriale.", uniformation: "Cohésion sociale, associatif et ESS.", opco_sante: "Sanitaire, social et médico-social privé.",
