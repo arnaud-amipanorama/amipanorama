@@ -2,13 +2,14 @@ import { Document, Font, Page, View, Text, Image, StyleSheet } from "@react-pdf/
 import {
   buildDisplayedHypotheses,
   confidenceForPdf,
+  flightCostCaption,
+  flightCostLabel,
   gapBeforeMobilityLine,
   hypothesisIntro,
   mobilitesStayCopy,
   mobilityBudgetSplit,
   pdfSafe,
   racSubtitle,
-  transportIncludedNote,
   unverifiedRuleReason,
   type PdfAssumptionLine,
 } from "@/lib/simulator/pdf-clarity";
@@ -175,6 +176,47 @@ function Footer() {
   );
 }
 
+function StayCostBreakdown({
+  programme,
+  transport,
+  perParticipant,
+  students,
+  gross,
+  quoted,
+}: {
+  programme?: number;
+  transport?: number;
+  perParticipant: number;
+  students: number;
+  gross: number;
+  quoted: boolean;
+}) {
+  const known = programme !== undefined && transport !== undefined;
+  const rows: { label: string; value: string; strong?: boolean }[] = known
+    ? [
+        { label: "Prix du programme AMI Panorama", value: eur(programme) },
+        { label: `+ ${flightCostLabel(quoted)}`, value: eur(transport) },
+        { label: "= Coût par participant", value: eur(perParticipant), strong: true },
+        { label: `× ${students} participant${students > 1 ? "s" : ""} = coût brut du groupe`, value: eur(gross), strong: true },
+      ]
+    : [
+        { label: "Coût estimé du séjour par participant", value: eur(perParticipant), strong: true },
+        { label: "Coût brut total du projet", value: eur(gross), strong: true },
+      ];
+  return (
+    <View style={s.splitBox} wrap={false}>
+      <Text style={s.eyebrow}>De quoi est fait le coût</Text>
+      <Text style={{ fontSize: 9, color: C.gray, marginTop: 4, lineHeight: 1.4 }}>{flightCostCaption(quoted)}</Text>
+      {rows.map((row, index) => (
+        <View key={row.label} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 5, borderTopWidth: index ? 1 : 0, borderTopColor: C.line, marginTop: index ? 0 : 6 }}>
+          <Text style={{ fontSize: 9, color: row.strong ? C.ink : C.gray, fontFamily: row.strong ? "Helvetica-Bold" : "Helvetica", flex: 1, paddingRight: 8 }}>{row.label}</Text>
+          <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold" }}>{row.value}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function MobilitySplit({ total, allocated, reserved, balance }: { total: number; allocated: number; reserved: number; balance: number }) {
   const parts = [
     { value: allocated, label: "part utilisée pour réduire le reste à charge" },
@@ -218,7 +260,6 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
     return reason ? [reason] : [];
   });
   const confidence = confidenceForPdf(kpis.confidence, pendingReasons);
-  const transportNote = transportIncludedNote(meta.transportQuoted === true);
   const comp = [
     { label: "Financements OPCO estimés pour les participants", value: kpis.apprentiTotal, color: C.blue },
     { label: "Part du budget mobilité utilisée pour réduire le reste à charge", value: kpis.reinjected, color: C.green },
@@ -247,13 +288,6 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
   const sources = opco.flatMap((o) => (o.source ? [o.source] : [])).filter((src, i, all) => all.findIndex((x) => x.url === src.url) === i);
   const companions = meta.companions;
   const format = `${meta.students} participant${meta.students > 1 ? "s" : ""} · ${meta.days} jours${meta.durationNote ? ` (${meta.durationNote})` : ""}${companions !== undefined ? ` · ${companions} accompagnateur${companions > 1 ? "s" : ""}` : ""}`;
-  const costDetails: { label: string; value: string; note?: string }[] = [
-    { label: "Coût estimé du séjour par participant", value: eur(kpis.coutParEtudiant), note: transportNote },
-    { label: "Coût brut total du projet", value: eur(kpis.coutBrut) },
-    { label: "Part du budget mobilité utilisée pour réduire le reste à charge", value: eur(kpis.reinjected) },
-    { label: "Reste à charge total", value: eur(racFinalTotal) },
-  ];
-
   return (
     <Document title={`AMI Panorama, Simulation ${meta.etablissement}`} author="AMI Panorama">
       {/* PAGE 1, COUVERTURE */}
@@ -326,17 +360,14 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
             <Text style={{ fontSize: 9, color: C.gray, marginTop: 2 }}>{show(confidence.desc)}</Text>
           </View>
         </View>
-        <View style={{ marginTop: 10, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 4 }}>
-          {costDetails.map((row, i) => (
-            <View key={row.label} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 7, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
-              <View style={{ flex: 1, paddingRight: 10 }}>
-                <Text style={{ fontSize: 9.5, color: C.gray }}>{row.label}</Text>
-                {row.note && <Text style={{ fontSize: 8, color: C.light, marginTop: 2 }}>{row.note}</Text>}
-              </View>
-              <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold" }}>{row.value}</Text>
-            </View>
-          ))}
-        </View>
+        <StayCostBreakdown
+          programme={meta.programmePerParticipant}
+          transport={meta.transportPerParticipant}
+          perParticipant={kpis.coutParEtudiant}
+          students={meta.students}
+          gross={kpis.coutBrut}
+          quoted={meta.transportQuoted === true}
+        />
         <Footer />
       </Page>
 
@@ -427,6 +458,14 @@ export function SimulationDocument({ data, logos }: { data: SimulationData; logo
         <Image src={LOGO_BLACK} style={s.hdrLogo} />
         <Text style={s.eyebrow}>Analyse financière</Text>
         <Text style={s.h2}>Décomposition du coût</Text>
+        <StayCostBreakdown
+          programme={meta.programmePerParticipant}
+          transport={meta.transportPerParticipant}
+          perParticipant={kpis.coutParEtudiant}
+          students={meta.students}
+          gross={kpis.coutBrut}
+          quoted={meta.transportQuoted === true}
+        />
         <MobilitySplit total={split.total} allocated={split.allocatedToStay} reserved={split.reservedForCompanions} balance={split.organisationBalance} />
         <View style={{ marginTop: 16 }}>
           {comp.map((c) => {

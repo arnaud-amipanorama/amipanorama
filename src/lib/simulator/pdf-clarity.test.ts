@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { tunonMontrealSample, tunonSevilleSample } from "@/app/internal/simulator/sample-scenarios";
+import { OPCO_BY_ID } from "./opco-config";
 import {
   accentMonths,
   buildDisplayedHypotheses,
@@ -35,16 +36,22 @@ describe("clarté du PDF", () => {
     expect(safe).toContain("sera remplacé par le calcul exact");
   });
 
-  it("baisse la confiance seulement si une règle de la config est encore à confirmer", () => {
-    expect(unverifiedRuleReason("ep")).toMatch(/seuil de 4 semaines/);
+  it("laisse OPCO EP en confiance élevée et baisse seulement une règle encore à confirmer", () => {
+    expect(OPCO_BY_ID.ep.status).toBe("validated");
+    expect(OPCO_BY_ID.ep.notes).toMatch(/500 € par semaine/);
+    expect(OPCO_BY_ID.ep.notes).toMatch(/toutes les mobilités/);
+    expect(OPCO_BY_ID.ep.notes).not.toMatch(/à vérifier/i);
+    expect(OPCO_BY_ID.ep.notes).toMatch(/pas de seuil de 4 semaines/);
+    expect(unverifiedRuleReason("ep")).toBeNull();
     expect(unverifiedRuleReason("opco_mobilites_before_202601")).toMatch(/antérieurs à 2026/);
     expect(unverifiedRuleReason("akto")).toBeNull();
     expect(unverifiedRuleReason("opco_mobilites")).toBeNull();
     const high = { level: "high" as const, label: "Confiance élevée", desc: "Calcul documenté." };
     expect(confidenceForPdf(high, []).label).toBe("Confiance élevée");
-    const adjusted = confidenceForPdf(high, [unverifiedRuleReason("ep")!]);
+    expect(confidenceForPdf(high, []).level).toBe("high");
+    const adjusted = confidenceForPdf(high, [unverifiedRuleReason("opco_sante")!]);
     expect(adjusted).toMatchObject({ level: "medium", label: "Confiance moyenne" });
-    expect(adjusted.desc).toMatch(/seuil de 4 semaines/);
+    expect(adjusted.desc).toMatch(/OPCO Santé/);
     expect(adjusted.desc).not.toMatch(forbidden);
   });
 
@@ -94,7 +101,8 @@ describe("échantillons Tunon, valeurs du moteur inchangées", () => {
     expect(split.organisationBalance).toBe(1646);
     expect(data.kpis.racAvg).toBe(0);
     expect(split.total).toBe(split.allocatedToStay + split.reservedForCompanions + split.organisationBalance);
-    expect(data.kpis.confidence.label).toBe("Confiance moyenne");
+    expect(data.kpis.confidence).toMatchObject({ level: "high", label: "Confiance élevée" });
+    expect(data.opco.every((row) => !row.rulePendingReason)).toBe(true);
     const mobilites = data.opco.find((row) => row.id === "opco_mobilites");
     expect(mobilites?.apprenti).toBe(740);
     expect(mobilites?.ceilingLabel).toBe("2 000 € HT à l’international");

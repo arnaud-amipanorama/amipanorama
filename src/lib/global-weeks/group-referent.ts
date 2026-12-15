@@ -186,7 +186,7 @@ export function describePublicReferent(input: {
 
   if (config.id === "ep") {
     parts.push(
-      `D’après nos informations, le forfait référent OPCO EP est de ${euros(amount)}. Le seuil de 4 semaines, cité sur la page et absent de la fiche de mars 2026, est à vérifier.`,
+      `D’après nos informations, le forfait référent OPCO EP est de ${euros(amount)}. Le financement suit 500 € par semaine entamée lorsque le salaire est maintenu, pour toutes les mobilités.`,
     );
   }
 

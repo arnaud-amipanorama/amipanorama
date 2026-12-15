@@ -26,7 +26,6 @@ export function unverifiedRuleReason(opcoId: string): string | null {
   const config = SIMULATION_OPCO_BY_ID[opcoId];
   if (!config?.notes || !/à vérifier/i.test(config.notes)) return null;
   const known: Record<string, string> = {
-    ep: "le seuil de 4 semaines d’OPCO EP reste à confirmer : il est cité sur la page officielle et absent de la fiche de mars 2026",
     opco_mobilites_before_202601: "le forfait historique d’OPCO Mobilités pour les contrats antérieurs à 2026 reste à confirmer",
     atlas_before_202604: "les plafonds ATLAS des contrats signés avant avril 2026 restent à confirmer",
     opco_sante: "le transport OPCO Santé au réel reste à confirmer et n’est pas chiffré dans ce calcul",
@@ -93,6 +92,17 @@ export function transportIncludedNote(quoted: boolean): string {
   return quoted
     ? "vols ou transport inclus, selon le devis communiqué"
     : "vols ou transport estimés inclus, tarif groupe, à confirmer par devis";
+}
+
+/** Libellé du vol dans la décomposition du coût. Le montant est toujours affiché à côté. */
+export function flightCostLabel(quoted: boolean): string {
+  return quoted ? "Vol ou transport par participant, selon le devis" : "Vol estimé par participant";
+}
+
+export function flightCostCaption(quoted: boolean): string {
+  return quoted
+    ? "Ce transport est inclus dans le coût par participant."
+    : "Ce vol est une estimation, tarif groupe. Il est inclus dans le coût par participant et reste à confirmer par devis.";
 }
 
 export function gapBeforeMobilityLine(amount: string, remaining: number, groupCovered: boolean): string {

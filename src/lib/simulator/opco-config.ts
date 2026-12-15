@@ -71,7 +71,7 @@ export const OPCOS: OpcoConfig[] = [
     referent: { type: "fixed", amount: 500 },
     apprenti: { type: "weeklyAllowance", basis: "daysStarted", select: { param: "epContractMode", default: "miseADisposition", options: ["miseADisposition", "miseEnVeille"] }, perWeek: { miseADisposition: 500, miseEnVeille: 300 }, cap: { miseADisposition: 2000, miseEnVeille: 3000 } },
     status: "validated",
-    notes: "Forfait par semaine entamée : 500 €/semaine plafonné 2 000 € si le salaire est maintenu (mise à disposition) ; 300 €/semaine plafonné 3 000 € si le contrat est suspendu (mise en veille). La page web d’OPCO EP ajoute entre parenthèses un seuil de 4 semaines selon le type de convention. La fiche PDF de mars 2026 ne pose pas ce seuil : le simulateur suit la fiche. Seuil des 4 semaines : à vérifier.",
+    notes: "Forfait par semaine entamée, publié sur la page mobilité d’OPCO EP et stable : 500 € par semaine, plafonné à 2 000 €, lorsque le salaire est maintenu (mise à disposition) ; 300 € par semaine, plafonné à 3 000 €, lorsque le contrat est suspendu (mise en veille). Cette règle s’applique à toutes les mobilités. Il n’y a pas de seuil de 4 semaines.",
     source: { label: "OPCO EP, fiche mobilité, mars 2026", url: "https://www.opcoep.fr/ressources/centre-ressources/fiche/Fiche-mobilite-europeenne-internationale-opcoep.pdf", checkedAt: recheckedAt },
   },
   {
