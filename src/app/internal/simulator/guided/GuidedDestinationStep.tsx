@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { DESTINATION_NAMES, DESTINATION_TARIFFS } from "@/lib/simulator/opco-config";
+import { DESTINATION_NAMES, DESTINATION_TARIFFS, HALIFAX_MASTERCLASS_LABEL, destinationAddonAmount } from "@/lib/simulator/opco-config";
 import { DESTINATION_PHOTOS, GUIDED_ZONES, type GuidedZoneId } from "@/lib/simulator/guided-config";
 import { Callout, ChoiceButton, cx } from "./guided-ui";
 import styles from "./guided.module.css";
@@ -30,7 +30,7 @@ export default function GuidedDestinationStep({ answers, update }: GuidedStepPro
               const selected = answers.destination === name;
               const photo = DESTINATION_PHOTOS[name];
               return (
-                <button key={name} type="button" aria-pressed={selected} onClick={() => update({ destination: name })} className={cx(styles.destCard, selected && styles.destCardOn)}>
+                <button key={name} type="button" aria-pressed={selected} onClick={() => update({ destination: name, montrealMasterclass: name === "Montréal" ? answers.montrealMasterclass : false })} className={cx(styles.destCard, selected && styles.destCardOn)}>
                   {photo && <Image src={photo} alt="" fill sizes="(max-width: 520px) 50vw, 190px" className={styles.destPhoto} />}
                   <span aria-hidden="true" className={styles.destShade} />
                   {selected && <span className={styles.destCheck}>✓ Choisie</span>}
@@ -41,6 +41,15 @@ export default function GuidedDestinationStep({ answers, update }: GuidedStepPro
           </div>
           {answers.destination && DESTINATION_TARIFFS[answers.destination] && (
             <p className={styles.note}>Destination retenue : {answers.destination}.</p>
+          )}
+          {answers.destination === "Montréal" && (
+            <label className={styles.note} style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer" }}>
+              <input type="checkbox" checked={answers.montrealMasterclass} onChange={(event) => update({ montrealMasterclass: event.target.checked })} style={{ marginTop: 3 }} />
+              <span>
+                <strong>{HALIFAX_MASTERCLASS_LABEL}</strong>
+                <span style={{ display: "block" }}>Option. {destinationAddonAmount("Montréal", true, answers.participants)?.amount ?? 20} € par participant : 20 € jusqu’à 25 participants, 15 € au-delà.</span>
+              </span>
+            </label>
           )}
         </>
       )}
