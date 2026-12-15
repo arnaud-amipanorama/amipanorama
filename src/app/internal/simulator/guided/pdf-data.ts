@@ -1,4 +1,5 @@
 import type { GuidedOutcome } from "@/lib/simulator/guided";
+import { confidenceForPdf, unverifiedRuleReason } from "@/lib/simulator/pdf-clarity";
 import type { SimulationData } from "../SimulationDocument";
 import type { GuidedContact } from "./contact";
 
@@ -19,6 +20,10 @@ export function buildGuidedPdfData(outcome: GuidedOutcome, contact: GuidedContac
       days: outcome.days,
       durationNote: outcome.durationAssumed ? "durée supposée" : undefined,
       companions: outcome.companions,
+      transportPerParticipant: outcome.transport.value,
+      transportQuoted: outcome.transport.source === "quote",
+      programmePerParticipant: outcome.programme.value,
+      programmeConfirmed: outcome.programme.source === "override",
     },
     kpis: {
       racAvg: result.racAvg,
@@ -30,9 +35,16 @@ export function buildGuidedPdfData(outcome: GuidedOutcome, contact: GuidedContac
       referentTotal: result.referentTotal,
       reinjected: result.reinjected,
       racFinalTotal: result.racFinalTotal,
-      confidence: outcome.confidence,
+      confidence: confidenceForPdf(
+        outcome.confidence,
+        outcome.opcoCards.flatMap((card) => {
+          const reason = unverifiedRuleReason(card.id);
+          return reason ? [reason] : [];
+        }),
+      ),
     },
     opco: outcome.opcoCards.map((card) => ({
+      id: card.id,
       label: card.label,
       count: card.count,
       apprenti: card.fundingPerParticipant,
@@ -42,6 +54,10 @@ export function buildGuidedPdfData(outcome: GuidedOutcome, contact: GuidedContac
       toConfirm: card.toConfirm,
       remaining: card.remainingPerParticipant,
       source: card.source,
+      rulePendingReason: unverifiedRuleReason(card.id) ?? undefined,
+      ceilingLabel: card.id === "opco_mobilites"
+        ? outcome.destination.fundingZone === "europe" ? "1 500 € HT en Europe" : "2 000 € HT à l’international"
+        : undefined,
     })),
     assumptions: outcome.assumptions.map(({ label, value, detail, toConfirm, provisional }) => ({ label, value, detail, toConfirm, provisional })),
   };

@@ -10,6 +10,8 @@ import {
 } from "@/lib/simulator/engine";
 import type { AdvancedSnapshot } from "@/lib/simulator/guided";
 import type { SimulationData } from "./SimulationDocument";
+import { buildSimulationPdfData } from "./pdf-model";
+import { confidenceForPdf, unverifiedRuleReason } from "@/lib/simulator/pdf-clarity";
 import FundingGuide from "./FundingGuide";
 import SimulatorOnboarding from "./SimulatorOnboarding";
 
@@ -210,15 +212,21 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
   const hasAfdas = rows.some((r) => r.id === "afdas");
   const hasEp = rows.some((r) => r.id === "ep");
   const available = OPCOS.filter((o) => !rows.some((r) => r.id === o.id));
-  const financementsMobilisables = result.apprentiTotal + result.reinjected;
   const toConfirmApprenti = result.perOpco.filter((o) => o.status === "to_confirm").reduce((a, o) => a + o.apprentiTotal, 0);
   const tcShare = result.apprentiTotal > 0 ? toConfirmApprenti / result.apprentiTotal : 0;
-  const confidence =
+  const baseConfidence =
     tcShare < 0.2
       ? { level: "high" as const, label: "Confiance élevée", desc: "Calcul principalement fondé sur des règles OPCO documentées." }
       : tcShare < 0.55
       ? { level: "medium" as const, label: "Confiance modérée", desc: "Certaines hypothèses nécessitent validation." }
       : { level: "low" as const, label: "Validation requise", desc: "Plusieurs financements doivent être confirmés." };
+  const confidence = confidenceForPdf(
+    baseConfidence,
+    result.perOpco.flatMap((line) => {
+      const reason = unverifiedRuleReason(line.id);
+      return reason ? [reason] : [];
+    }),
+  );
   const confColor = ({ high: T.green, medium: "#E0A52E", low: "#E5484D" } as const)[confidence.level];
 
   const addRow = () => available.length && setRows((rs) => [...rs, { id: available[0].id, count: 1 }]);
@@ -231,31 +239,26 @@ export default function SimulatorApp({ initial = null, initialContact = null, on
   const changeSimulator = () => onChangeSimulator?.(snapshot, { ecole, referent, email, dateSouhaitee }, JSON.stringify(snapshot) !== openedWith);
 
   function buildPdfData(): SimulationData {
-    return {
-      meta: {
-        etablissement: ecole || "Établissement",
-        referent, email, destination,
-        dateSouhaitee, generatedAt: new Date().toLocaleDateString("fr-FR"),
-        students: result.totalStudents, days: nights + 1,
-        companions: accompagnants,
-      },
-      kpis: {
-        racAvg: result.racAvg,
-        financementsMobilisables,
-        montantConserve: result.schoolImpact,
-        coutBrut: result.totalCostAll,
-        coutParEtudiant: result.totalCostPerStudent,
-        apprentiTotal: result.apprentiTotal,
-        referentTotal: result.referentTotal,
-        reinjected: result.reinjected,
-        racFinalTotal: result.racFinalTotal,
-        confidence,
-      },
-      opco: result.perOpco.map((o) => {
-        const explanation = explainFunding(o.id, { calendarDays: nights + 1, destinationZone, aktoContractMode, aktoTrainingLevel, afdasTrainingLevel, atlasContractMode, epContractMode, amount: o.apprentiTheoreticalAmount });
-        return { label: o.label, count: o.count, apprenti: o.apprentiAmount, referent: o.referentAmount, how: explanation.how, condition: explanation.condition, toConfirm: o.status === "to_confirm", remaining: o.racStudent, source: SIMULATION_OPCO_BY_ID[o.id]?.source };
-      }),
-    };
+    return buildSimulationPdfData({
+      etablissement: ecole || "Établissement",
+      referent,
+      email,
+      destination,
+      dateSouhaitee,
+      generatedAt: new Date().toLocaleDateString("fr-FR"),
+      nights,
+      companions: accompagnants,
+      programme,
+      transport,
+      destinationZone,
+      aktoContractMode,
+      aktoTrainingLevel,
+      afdasTrainingLevel,
+      atlasContractMode,
+      epContractMode,
+      result,
+      confidence,
+    });
   }
 
   async function generatePdf() {
