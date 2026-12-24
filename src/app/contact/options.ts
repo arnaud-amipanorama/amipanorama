@@ -19,5 +19,7 @@ export const contactDestinations = [
   "Maroc",
   "Séoul",
   "Strasbourg",
+  "Bucarest",
+  "Lisbonne",
   "Autre",
 ];

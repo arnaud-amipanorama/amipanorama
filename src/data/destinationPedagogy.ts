@@ -1,7 +1,5 @@
-// Volet pédagogique des fiches destinations (public : écoles et CFA).
-// Ce sont des EXEMPLES, jamais des engagements : aucune entreprise, aucun
-// organisme n'est nommé, et la mention PEDAGOGY_NOTICE accompagne l'affichage.
-// Le vocabulaire interdit est contrôlé par destinationPedagogy.test.ts.
+// Exemples par filière, repris par les ateliers sectoriels de programs.ts.
+// Ce ne sont pas des engagements : aucune entreprise ni organisme n'est nommé.
 
 export interface PedagogyTrack {
   label: string;
@@ -9,9 +7,6 @@ export interface PedagogyTrack {
   workshop: string;
   visit: string;
 }
-
-export const PEDAGOGY_NOTICE =
-  "Exemples indicatifs, pouvant évoluer selon la filière, les dates et la taille du groupe. Les visites et les intervenants sont proposés sous réserve de disponibilité.";
 
 export const PEDAGOGY: Record<string, PedagogyTrack[]> = {
   "Montréal": [

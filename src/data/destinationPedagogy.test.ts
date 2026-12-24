@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PEDAGOGY, PEDAGOGY_NOTICE } from "./destinationPedagogy";
+import { PEDAGOGY } from "./destinationPedagogy";
 
 const FORBIDDEN = [
   "prend en charge",
@@ -11,7 +11,7 @@ const FORBIDDEN = [
 ];
 
 describe("volet pédagogique des destinations", () => {
-  const text = `${PEDAGOGY_NOTICE} ${JSON.stringify(PEDAGOGY)}`.toLowerCase();
+  const text = JSON.stringify(PEDAGOGY).toLowerCase();
 
   it("n’emploie aucune formulation interdite", () => {
     for (const term of FORBIDDEN) expect(text).not.toContain(term);

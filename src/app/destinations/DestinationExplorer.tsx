@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AnimateOnView from "@/components/AnimateOnView";
 import { motion, AnimatePresence } from "framer-motion";
-import DestinationPedagogy from "./DestinationPedagogy";
-import { PEDAGOGY_NOTICE } from "@/data/destinationPedagogy";
+import ProgramBuilder from "./ProgramBuilder";
+import { PROGRAM_NOTICE } from "@/data/programs";
 
 export interface Dest {
   city: string;
@@ -150,7 +150,7 @@ export default function DestinationExplorer({ destinations }: { destinations: De
     <>
       <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
         <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--text-secondary)", maxWidth: "68ch", marginBottom: 8 }}>
-          Pour les écoles et CFA : sous chaque destination, des exemples de thématiques de cours, d’ateliers et de visites à relier à vos référentiels. {PEDAGOGY_NOTICE}
+          Pour les écoles et CFA : sous chaque destination, composez une semaine de cours, d’ateliers et de visites à relier à vos référentiels. {PROGRAM_NOTICE}
         </p>
         {destinations.map((d, i) => {
           const { city, country, tag, flag, accent, photo, headline, desc, highlights, ideal, comingSoon, phare } = d;
@@ -229,7 +229,7 @@ export default function DestinationExplorer({ destinations }: { destinations: De
                   </div>
                 </div>
               </div>
-              <DestinationPedagogy city={city} />
+              <ProgramBuilder city={city} />
               </article>
             </AnimateOnView>
           );
