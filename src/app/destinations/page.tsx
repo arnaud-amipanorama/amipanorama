@@ -272,7 +272,7 @@ export default function DestinationsPage() {
             maxWidth: 580, lineHeight: 1.75,
           }}>
             Chaque destination est sélectionnée pour sa valeur pédagogique,
-            professionnelle et humaine. Le même niveau d'exigence, la même
+            professionnelle et humaine. Le même niveau d&apos;exigence, la même
             structure de programme, adapté au contexte et à la filière de votre groupe.
           </p>
 
@@ -304,7 +304,7 @@ export default function DestinationsPage() {
       </section>
 
       {/* Destination cards */}
-      <section style={{ padding: "64px 24px 96px", background: "var(--bg)" }}>
+      <section style={{ padding: "64px 16px 96px", background: "var(--bg-1)" }}>
         <DestinationExplorer destinations={destinations} />
       </section>
 
@@ -359,15 +359,17 @@ export default function DestinationsPage() {
       </section>
 
       <style>{`
+        .dest-card-main:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
         @media (max-width: 1024px) {
-          .hover-row { grid-template-columns: 1fr !important; }
-          .hover-row > div:first-child { min-height: 220px !important; }
+          .dest-card-main { grid-template-columns: 1fr !important; }
+          .dest-card-main > div:first-child { min-height: 220px !important; }
           .dest-coming-soon-row { grid-template-columns: 1fr !important; }
           .dest-coming-soon-row > div:first-child { min-height: 200px !important; }
         }
         @media (max-width: 640px) {
-          .hover-row > div:nth-child(2) { grid-template-columns: 1fr !important; }
-          .hover-row > div:nth-child(2) > div:first-child { border-right: none !important; border-bottom: 1px solid var(--border); }
+          .dest-card-main > div:nth-child(2) > div { padding: 22px 16px !important; }
+          .dest-card-main > div:nth-child(2) { grid-template-columns: 1fr !important; }
+          .dest-card-main > div:nth-child(2) > div:first-child { border-right: none !important; border-bottom: 1px solid var(--border); }
         }
       `}</style>
     </>
