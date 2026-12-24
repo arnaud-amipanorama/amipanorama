@@ -16,15 +16,17 @@ const profiles = [
 export default function ContactForm({
   initialTopic = "",
   initialDestination = "",
+  initialMessage = "",
 }: {
   initialTopic?: string;
   initialDestination?: string;
+  initialMessage?: string;
 }) {
   const [form, setForm] = useState({
     prenom: "", nom: "", org: "", profile: "", email: "", telephone: "",
     topic: contactTopics.includes(initialTopic) ? initialTopic : "",
     destination: contactDestinations.includes(initialDestination) ? initialDestination : "",
-    groupSize: "", message: "", rgpd: false,
+    groupSize: "", message: initialMessage, rgpd: false,
     company: "", // honeypot anti-spam (caché)
   });
   const [sent, setSent] = useState(false);
@@ -227,7 +229,7 @@ export default function ContactForm({
                   {/* Message */}
                   <div style={{ marginBottom: 20 }}>
                     <label style={lbl}>Votre message *</label>
-                    <textarea required rows={5}
+                    <textarea required rows={initialMessage ? 14 : 5}
                       placeholder={form.topic === "Citoyenneté européenne"
                         ? "Type de formation, dates souhaitées, langue de travail…"
                         : "Décrivez votre projet, vos contraintes, vos dates souhaitées, votre secteur d'activité…"}
